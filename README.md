@@ -1,63 +1,120 @@
-# SwitchShelf
+<div align="center">
 
-**Κατάλογος HTML5 για τα Nintendo Switch backups σου (NSP / NSZ / XCI / XCZ).**
-Σαρώνει έναν φάκελο (π.χ. κοινόχρηστο φάκελο NAS), βρίσκει για κάθε παιχνίδι **Base / Update / DLC** που έχεις τοπικά και φτιάχνει ένα σύγχρονο site καταλόγου με covers, περιγραφές και φίλτρα.
+# 🎮 SwitchShelf
 
-Developer: **Nikolaos K. Paridis (aka nikkpap)** · ALU DEV TEAM
+**A beautiful HTML5 catalog for your Nintendo Switch backups. Know at a glance what you have: Base, Update, DLC.**
+
+[![Version](https://img.shields.io/github/v/release/nikkpap/SwitchShelf?label=version&color=e60012)](../../releases/latest)
+![Platform](https://img.shields.io/badge/platform-Windows-00c3e3)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776ab)
+![Languages](https://img.shields.io/badge/UI-English%20%7C%20Ελληνικά-9b7bff)
+
+**English** · [Ελληνικά](README.el.md)
+
+<img src="docs/screenshots/catalog-dark.png" alt="SwitchShelf catalog, dark theme" width="100%">
+
+</div>
+
+> All titles, publishers and cover art in these screenshots are **fictional demo data** made for this README.
 
 ---
 
-## ✨ Δυνατότητες
+## ✨ Features
 
-- **Ακριβής αναγνώριση**: διαβάζει το Title ID, τον τύπο (Base/Update/DLC) και την έκδοση **μέσα από κάθε NSP/NSZ** (`cnmt.xml` / ticket). Το όνομα του αρχείου δεν παίζει ρόλο.
-  Τα XCI χωρίς ID ταιριάζονται με βάση το όνομα.
-- **Update**: δείχνει ποιο update έχεις (#αριθμός + ημερομηνία) και αν υπάρχει νεότερο ⚠️.
-- **DLC**: πόσα έχεις από όσα υπάρχουν (π.χ. `DLC 3/5`), με λίστα ✓ όσα έχεις / ○ όσα λείπουν.
-- **Προβλήματα**: αρχεία σε λάθος φάκελο, διπλά, παλιά updates που περισσεύουν, Update/DLC χωρίς Base, άγνωστα αρχεία.
-- **Αυτόματη παρακολούθηση**: όταν ρίχνεις νέο παιχνίδι στον φάκελο, ο κατάλογος ενημερώνεται μόνος του (αφού τελειώσει η αντιγραφή) + ειδοποίηση.
-- **Tray & εκκίνηση με τα Windows**.
-- **Site**: πλέγμα/λίστα, αναζήτηση, φίλτρα, ταξινόμηση, σελίδα παιχνιδιού με screenshots, θέμα **Αυτόματο / Φωτεινό / Σκοτεινό**, κουμπί **📄 PDF** (όλος ο κατάλογος ή μόνο όσα φαίνονται).
-- Δεδομένα τίτλων από το δωρεάν [titledb](https://github.com/blawar/titledb) (ανανεώνεται αυτόματα κάθε 7 μέρες).
+| | |
+|---|---|
+| 🔍 **Accurate detection** | Reads the Title ID, type (Base / Update / DLC) and exact version **from inside every NSP/NSZ** (`cnmt.xml` / ticket). File names don't matter. XCI files without an ID are matched by name. |
+| ⬆️ **Updates** | Shows which update you have on disk (#number + date) and flags it ⚠️ when a newer one exists. |
+| 🧩 **DLC** | How many you have out of how many exist (`DLC 3/5`), with a ✓ / ○ list. |
+| ⚠️ **Problems** | Files in the wrong folder, duplicates, redundant old updates, Update/DLC without Base, unrecognised files. |
+| 👁 **Auto-watch** | Drop a new game into the folder and the catalog updates itself once the copy finishes, with a tray notification. |
+| 🌗 **Themes** | Auto / Light / Dark, remembered per browser. |
+| 🌍 **Languages** | English and Ελληνικά, in both the app and the site. |
+| 📄 **PDF export** | The whole catalog, or only the filtered view, with DLC lists and a problems page. |
+| 📱 **Responsive** | Desktop, tablet and phone. Serve it from your NAS and browse from the couch. |
+| 🚀 **Zero setup** | Installs its own dependencies on first run; can start with Windows and live in the tray. |
 
-## 🚀 Εγκατάσταση (για αρχάριους)
+Title data comes from the free, community-maintained [titledb](https://github.com/blawar/titledb) and refreshes automatically every 7 days.
 
-1. Χρειάζεσαι **Python 3.10+** για Windows ([python.org](https://www.python.org/downloads/)). Στην εγκατάσταση τσέκαρε **«Add Python to PATH»**.
-2. Κατέβασε το `SwitchShelf_vX.Y.Z.pyw` από τα [Releases](../../releases).
-3. Διπλό κλικ. Την πρώτη φορά εγκαθιστά **μόνο του** ό,τι χρειάζεται (PyQt6).
-4. Διάλεξε τον φάκελο με τα παιχνίδια (π.χ. `Z:\`) → **🔄 Scan τώρα** → **🌐 Άνοιγμα καταλόγου**.
+## 📸 Screenshots
 
-> Την πρώτη φορά κατεβαίνει η βάση τίτλων (~180 MB) και τα covers – παίρνει λίγα λεπτά.
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/catalog-light.png" alt="Light theme"><br><sub>Light theme</sub></td>
+<td width="50%"><img src="docs/screenshots/game-dark.png" alt="Game details"><br><sub>Game details: Base / Update / DLC status, files, history</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/problems-dark.png" alt="Problems"><br><sub>Problems: wrong folder, duplicates, old updates…</sub></td>
+<td><img src="docs/screenshots/list-dark.png" alt="List view"><br><sub>Compact list view</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/pdf-menu.png" alt="PDF menu"><br><sub>One-click PDF export</sub></td>
+<td><img src="docs/screenshots/pdf-page.png" alt="PDF page" width="70%"><br><sub>Printable A4 catalog (<a href="docs/sample-catalog.pdf">sample PDF</a>)</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/app-en.png" alt="Desktop app"><br><sub>The desktop app: scan, auto-watch, tray</sub></td>
+<td><img src="docs/screenshots/game-el.png" alt="Greek UI"><br><sub>Greek interface</sub></td>
+</tr>
+</table>
 
-Ο κατάλογος γράφεται στο `<φάκελος παιχνιδιών>\_SwitchShelf\` (`index.html`, `data.js`, `img\`). Ανοίγει απευθείας σε browser ή μπορεί να σερβιριστεί από το NAS (π.χ. Synology Web Station).
+<p align="center">
+<img src="docs/screenshots/mobile-grid.png" width="24%" alt="Mobile grid">
+<img src="docs/screenshots/mobile-game.png" width="24%" alt="Mobile game">
+<img src="docs/screenshots/mobile-light-el.png" width="24%" alt="Mobile light Greek">
+</p>
 
-## 📁 Δομή φακέλου (προτεινόμενη, όχι υποχρεωτική)
+## 🚀 Getting started
+
+1. Install **Python 3.10+** for Windows from [python.org](https://www.python.org/downloads/) and tick **“Add Python to PATH”**.
+2. Download `SwitchShelf_vX.Y.Z.pyw` from [**Releases**](../../releases/latest).
+3. Double-click it. On first run it installs what it needs (PyQt6) **by itself**.
+4. Choose your games folder (e.g. `Z:\`), press **🔄 Scan now**, then **🌐 Open catalog**.
+
+> The first scan downloads the title database (~180 MB) and the covers, so it takes a few minutes. Later scans take seconds.
+
+The catalog is written to `<games folder>\_SwitchShelf\` (`index.html`, `data.js`, `img\`). Open it in any browser, or serve that folder from your NAS (e.g. Synology Web Station).
+
+## 📁 Folder layout (recommended, not required)
 
 ```
 Z:\
 ├── 1.BASE\
 ├── 2.UPDATE\
-└── 3.DLC\<όνομα παιχνιδιού>\
+└── 3.DLC\<game name>\
 ```
-Αν οι φάκελοι έχουν στο όνομα `BASE` / `UPDATE` / `DLC`, το SwitchShelf σε ειδοποιεί όταν ένα αρχείο είναι σε λάθος φάκελο. Φάκελοι που ξεκινούν με `_` ή `.` αγνοούνται.
 
-## ⌨️ Γραμμή εντολών
+If folder names contain `BASE` / `UPDATE` / `DLC`, SwitchShelf tells you when a file sits in the wrong one. Folders starting with `_` or `.` are ignored.
+
+## ⌨️ Command line
 
 ```bat
-python SwitchShelf_v1.0.2.pyw --scan Z:\            :: σάρωση χωρίς παράθυρο (π.χ. Task Scheduler)
-python SwitchShelf_v1.0.2.pyw --scan Z:\ --out D:\site
-pythonw SwitchShelf_v1.0.2.pyw --tray                :: εκκίνηση κρυφά στο tray
+python  SwitchShelf_v1.1.0.pyw --scan Z:\                 :: headless scan (e.g. Task Scheduler)
+python  SwitchShelf_v1.1.0.pyw --scan Z:\ --out D:\site   :: custom output folder
+python  SwitchShelf_v1.1.0.pyw --scan Z:\ --lang en       :: force language (el / en)
+pythonw SwitchShelf_v1.1.0.pyw --tray                     :: start hidden in the tray
 ```
 
-## 🛠 Ανάπτυξη
+## 🛠 Development
 
-Ο κώδικας είναι στο `src/app.py` και η σελίδα στο `src/template.html`.
-`python build.py` → χτίζει το `SwitchShelf_v<έκδοση>.pyw` (η έκδοση διαβάζεται από το `APP_VERSION`).
+- `src/app.py`: scanner, title database and PyQt6 app
+- `src/template.html`: the catalog site (single file, no build step)
+- `python build.py`: builds `SwitchShelf_v<version>.pyw` (the version comes from `APP_VERSION`)
 
-## 📝 Αλλαγές
+## 📝 Changelog
 
-- **1.0.2** – Θέμα Αυτόματο/Φωτεινό/Σκοτεινό, νέα παλέτα χρωμάτων, γραμματοσειρές Inter + JetBrains Mono.
-- **1.0.1** – Κουμπί 📄 PDF (όλα / μόνο τα φιλτραρισμένα, με DLC και προβλήματα).
-- **1.0.0** – Πρώτη έκδοση.
+- **1.1.0**: English / Greek in the app and the site; fully responsive game page (no more cut-off content); mobile header.
+- **1.0.2**: Auto / Light / Dark theme, new colour palette, Inter + JetBrains Mono fonts.
+- **1.0.1**: 📄 PDF export (all or filtered, with DLC and problems).
+- **1.0.0**: First release.
+
+## ⚖️ Disclaimer
+
+SwitchShelf **does not contain, download or share any games**. It only lists files you already have on your own storage. Nintendo Switch is a trademark of Nintendo; this project is not affiliated with or endorsed by Nintendo. Cover art and descriptions shown in the catalog are fetched from public metadata at runtime and are not distributed with this project.
 
 ---
-*Το SwitchShelf δεν περιέχει και δεν κατεβάζει παιχνίδια. Καταγράφει μόνο αρχεία που ήδη έχεις.*
+
+<div align="center">
+
+Made by **Nikolaos K. Paridis (aka nikkpap)** · ALU DEV TEAM
+
+</div>

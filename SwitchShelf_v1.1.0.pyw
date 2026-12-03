@@ -8,7 +8,7 @@ Developer : Nikolaos K. Paridis (aka nikkpap)
 Team      : ALU DEV TEAM
 """
 APP_NAME = "SwitchShelf"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.1.0"
 APP_CREDIT = "Nikolaos K. Paridis (aka nikkpap)"
 APP_TEAM = "ALU DEV TEAM"
 
@@ -41,10 +41,10 @@ def ensure_dependencies():
     try:
         import tkinter as tk
         root = tk.Tk()
-        root.title(f"{APP_NAME} - Πρώτη εκκίνηση")
-        root.geometry("420x130")
+        root.title(f"{APP_NAME} - Πρώτη εκκίνηση / First run")
+        root.geometry("470x130")
         root.configure(bg="#14171f")
-        tk.Label(root, text="Εγκατάσταση απαραίτητων στοιχείων (PyQt6)…\nΠερίμενε λίγο, γίνεται μόνο την πρώτη φορά.",
+        tk.Label(root, text="Εγκατάσταση PyQt6… / Installing PyQt6…\nΠερίμενε λίγο – Please wait (only the first time)",
                  fg="white", bg="#14171f", font=("Segoe UI", 11)).pack(expand=True)
 
         def poll():
@@ -87,6 +87,7 @@ DEFAULT_SETTINGS = {
     "start_with_windows": False,
     "minimize_to_tray": True,
     "db_max_age_days": 7,
+    "lang": "",                   # "" = όπως το σύστημα / follow system, "el", "en"
 }
 
 
@@ -105,6 +106,101 @@ def save_settings(s):
     p = os.path.join(data_dir(), "settings.json")
     with open(p, "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=2)
+
+
+# --------------------------------------------------------------------------------------
+# 1b. Γλώσσες / Languages (el / en)
+# --------------------------------------------------------------------------------------
+STR = {
+ "el": {
+  "db_fail": "⚠ Δεν ήταν δυνατή η λήψη της βάσης τίτλων: {e}", "db_names_only": "  Η σάρωση θα γίνει μόνο με τα ονόματα αρχείων.",
+  "db_dl": "⬇ Λήψη βάσης τίτλων (titledb)… (μία φορά την εβδομάδα, ~180MB)", "db_reg": "  ✓ {reg}: +{n} τίτλοι",
+  "db_ok": "✓ Βάση τίτλων ενημερώθηκε ({n} τίτλοι)", "read_fail": "  ⚠ Ανάγνωση απέτυχε: {fn} ({e})",
+  "no_folder": "Ο φάκελος δεν βρέθηκε: {root}", "scanning": "🔎 Σάρωση {root} …",
+  "m_misplaced": "Είναι {a} αλλά βρίσκεται σε φάκελο {b}", "m_nobase": "Υπάρχει Update/DLC αλλά λείπει το Base παιχνίδι",
+  "m_dup_same": "Διπλό αρχείο – ίδιο με: {a}", "m_dup_diff": "Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {a}",
+  "m_oldupd": "Παλιό update #{a} (έχεις και το #{b}) – μπορεί να σβηστεί", "m_unknown": "Δεν αναγνωρίστηκε (δεν βρέθηκε Title ID ούτε όνομα στη βάση)",
+  "flag_nobase": "Λείπει το Base παιχνίδι",
+  "done": "✓ Ολοκληρώθηκε σε {t:.1f}s · {g} παιχνίδια · {u} με update · {d} με DLC · {p} προβλήματα",
+  "catalog_at": "🌐 Κατάλογος: {p}",
+  "win_title": "Κατάλογος Nintendo Switch", "subtitle": "Κατάλογος των Nintendo Switch backups σου · Base / Update / DLC",
+  "t_open": "Άνοιγμα", "t_exit": "Έξοδος",
+  "step1": "① Διάλεξε τον φάκελο με τα παιχνίδια (π.χ. Z:\\).",
+  "step2": "② Πάτα «Scan τώρα». Την πρώτη φορά κατεβαίνει η βάση τίτλων (λίγα λεπτά).",
+  "step3": "③ Πάτα «Άνοιγμα καταλόγου». Με την αυτόματη παρακολούθηση, ό,τι νέο ρίχνεις μπαίνει μόνο του.",
+  "folder": "📁 Φάκελος παιχνιδιών:", "change": "Αλλαγή…", "written_to": "🌐 Ο κατάλογος γράφεται στο:",
+  "scan_now": "🔄  Scan τώρα", "open_cat": "🌐  Άνοιγμα καταλόγου", "upd_db": "⬇  Ενημέρωση βάσης τίτλων",
+  "pdf_tip": "Αποθήκευση όλου του καταλόγου ως PDF (ανοίγει την εκτύπωση του browser)", "open_folder": "Άνοιγμα φακέλου καταλόγου",
+  "s_games": "Παιχνίδια", "s_upd": "Με update", "s_old": "Παλιό update", "s_dlc": "Με DLC", "s_prob": "Προβλήματα", "s_size": "Σύνολο",
+  "watch": "👁  Αυτόματη παρακολούθηση φακέλου – έλεγχος κάθε", "sec": " δευτ.",
+  "autostart": "🚀  Εκκίνηση με τα Windows (κρυφά στο tray)", "to_tray": "🗕  Το «Χ» κρύβει την εφαρμογή στο tray (συνεχίζει να παρακολουθεί)",
+  "ready": "Έτοιμο", "data": "Δεδομένα",
+  "p_scan": "Σάρωση αρχείων", "p_covers": "Λήψη εξωφύλλων", "p_dl": "Λήψη",
+  "autostart_set": "✓ Εκκίνηση με τα Windows: {v}", "yes": "ΝΑΙ", "no": "ΟΧΙ", "autostart_err": "⚠ Αυτόματη εκκίνηση: {e}",
+  "error": "Σφάλμα", "last_scan": "Τελευταίο scan: {t}", "new_items": "🆕 Νέα/αλλαγμένα: {m}", "cat_updated": "Ο κατάλογος ενημερώθηκε: {m}",
+  "w_scan": "👁 Εντοπίστηκαν αλλαγές στον φάκελο – αυτόματο scan", "w_wait": "👁 Αλλαγές στον φάκελο… περιμένω να ολοκληρωθεί η αντιγραφή",
+  "no_cat": "Δεν υπάρχει ακόμα κατάλογος – πάτα «Scan τώρα».", "pdf_open": "📄 Άνοιξε η εκτύπωση στον browser – διάλεξε «Αποθήκευση ως PDF».",
+  "still_tray": "Συνεχίζω να παρακολουθώ τον φάκελο από το tray.", "running": "Το {app} τρέχει ήδη (δες το εικονίδιο στο tray).",
+  "win_only": "Μόνο σε Windows", "lang_changed": "✓ Γλώσσα: Ελληνικά",
+ },
+ "en": {
+  "db_fail": "⚠ Could not download the title database: {e}", "db_names_only": "  Scanning will use file names only.",
+  "db_dl": "⬇ Downloading title database (titledb)… (once a week, ~180MB)", "db_reg": "  ✓ {reg}: +{n} titles",
+  "db_ok": "✓ Title database updated ({n} titles)", "read_fail": "  ⚠ Could not read: {fn} ({e})",
+  "no_folder": "Folder not found: {root}", "scanning": "🔎 Scanning {root} …",
+  "m_misplaced": "It is {a} but sits in a {b} folder", "m_nobase": "Update/DLC present but the Base game is missing",
+  "m_dup_same": "Duplicate file – same as: {a}", "m_dup_diff": "Same game/version twice (different size, please check) – also: {a}",
+  "m_oldupd": "Old update #{a} (you also have #{b}) – can be deleted", "m_unknown": "Not recognised (no Title ID and no name match in the database)",
+  "flag_nobase": "Base game missing",
+  "done": "✓ Done in {t:.1f}s · {g} games · {u} with update · {d} with DLC · {p} problems",
+  "catalog_at": "🌐 Catalog: {p}",
+  "win_title": "Nintendo Switch catalog", "subtitle": "A catalog of your Nintendo Switch backups · Base / Update / DLC",
+  "t_open": "Open", "t_exit": "Exit",
+  "step1": "① Choose the folder with your games (e.g. Z:\\).",
+  "step2": "② Press “Scan now”. The first time, the title database is downloaded (a few minutes).",
+  "step3": "③ Press “Open catalog”. With auto-watch on, anything new you drop in is added automatically.",
+  "folder": "📁 Games folder:", "change": "Change…", "written_to": "🌐 Catalog is written to:",
+  "scan_now": "🔄  Scan now", "open_cat": "🌐  Open catalog", "upd_db": "⬇  Update title database",
+  "pdf_tip": "Save the whole catalog as PDF (opens the browser's print dialog)", "open_folder": "Open catalog folder",
+  "s_games": "Games", "s_upd": "With update", "s_old": "Old update", "s_dlc": "With DLC", "s_prob": "Problems", "s_size": "Total",
+  "watch": "👁  Auto-watch folder – check every", "sec": " sec",
+  "autostart": "🚀  Start with Windows (hidden in tray)", "to_tray": "🗕  “X” hides the app to the tray (keeps watching)",
+  "ready": "Ready", "data": "Data",
+  "p_scan": "Scanning files", "p_covers": "Downloading covers", "p_dl": "Downloading",
+  "autostart_set": "✓ Start with Windows: {v}", "yes": "YES", "no": "NO", "autostart_err": "⚠ Autostart: {e}",
+  "error": "Error", "last_scan": "Last scan: {t}", "new_items": "🆕 New/changed: {m}", "cat_updated": "Catalog updated: {m}",
+  "w_scan": "👁 Folder changes detected – auto scan", "w_wait": "👁 Folder changing… waiting for the copy to finish",
+  "no_cat": "No catalog yet – press “Scan now”.", "pdf_open": "📄 Print dialog opened in the browser – choose “Save as PDF”.",
+  "still_tray": "Still watching the folder from the tray.", "running": "{app} is already running (see the tray icon).",
+  "win_only": "Windows only", "lang_changed": "✓ Language: English",
+ },
+}
+LANG = "en"
+
+
+def tr(key, **kw):
+    s = STR.get(LANG, STR["en"]).get(key) or STR["en"].get(key, key)
+    return s.format(**kw) if kw else s
+
+
+def system_lang():
+    try:
+        if os.name == "nt":
+            import ctypes
+            if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x08:   # LANG_GREEK
+                return "el"
+            return "en"
+        import locale
+        loc = locale.getlocale()[0] or os.environ.get("LANG", "")
+        return "el" if loc.lower().startswith("el") else "en"
+    except Exception:
+        return "en"
+
+
+def set_lang(code):
+    global LANG
+    LANG = code if code in STR else system_lang()
+
 
 
 def out_dir_for(settings):
@@ -306,13 +402,13 @@ class TitleDB:
             try:
                 self.download()
             except Exception as e:
-                self.log(f"⚠ Δεν ήταν δυνατή η λήψη της βάσης τίτλων: {e}")
+                self.log(tr("db_fail", e=e))
                 if age is None:
-                    self.log("  Η σάρωση θα γίνει μόνο με τα ονόματα αρχείων.")
+                    self.log(tr("db_names_only"))
         self.load()
 
     def download(self):
-        self.log("⬇ Λήψη βάσης τίτλων (titledb)… (μία φορά την εβδομάδα, ~180MB)")
+        self.log(tr("db_dl"))
         merged = {}
 
         def better(a, b):  # True αν το b είναι καλύτερο από το a
@@ -345,7 +441,7 @@ class TitleDB:
                     "languages": sorted(set(e.get("languages") or [])), "rating": e.get("ratingContent") or [],
                     "intro": e.get("intro"),
                 }
-            self.log(f"  ✓ {reg}: +{len(merged) - n_before} τίτλοι")
+            self.log(tr("db_reg", reg=reg, n=len(merged) - n_before))
             del d, raw
         vers = json.loads(http_get(TDB_URL + "versions.json", self.progress, "versions.json"))
         with open(self.idx_path + ".tmp", "w", encoding="utf-8") as f:
@@ -353,7 +449,7 @@ class TitleDB:
         os.replace(self.idx_path + ".tmp", self.idx_path)
         with open(self.ver_path, "w", encoding="utf-8") as f:
             json.dump(vers, f, separators=(",", ":"))
-        self.log(f"✓ Βάση τίτλων ενημερώθηκε ({len(merged)} τίτλοι)")
+        self.log(tr("db_ok", n=len(merged)))
 
     def load(self):
         try:
@@ -465,7 +561,7 @@ class Scanner:
                     info.update(tid=r[0], kind=r[1], ver=r[2], src=r[3])
                 cache[key] = dict(info)
             except Exception as e:
-                self.log(f"  ⚠ Ανάγνωση απέτυχε: {fn} ({e})")
+                self.log(tr("read_fail", fn=fn, e=e))
         if not info["tid"]:
             m = HEX16.search(fn)
             if m:
@@ -478,10 +574,10 @@ class Scanner:
     def run(self):
         root = self.s["root"]
         if not root or not os.path.isdir(root):
-            raise RuntimeError(f"Ο φάκελος δεν βρέθηκε: {root}")
+            raise RuntimeError(tr("no_folder", root=root))
         t0 = time.time()
         self.db.ensure(self.s.get("db_max_age_days", 7))
-        self.log(f"🔎 Σάρωση {root} …")
+        self.log(tr("scanning", root=root))
         files = list_files(root)
         cache = self._load(self.cache_path)
         self._used = set()
@@ -534,8 +630,8 @@ class Scanner:
                 g["dlc"].setdefault(info["tid"] or ("?" + fn), []).append(f)
             if hint and hint != kind:
                 lbl = {"base": "BASE", "upd": "UPDATE", "dlc": "DLC"}
-                problems.append({"kind": "misplaced", "game": bt, "path": rel,
-                                 "msg": f"Είναι {lbl[kind]} αλλά βρίσκεται σε φάκελο {lbl[hint]}"})
+                problems.append({"kind": "misplaced", "game": bt, "path": rel, "code": "misplaced", "args": [kind, hint],
+                                 "msg": tr("m_misplaced", a=lbl[kind], b=lbl[hint])})
 
         self._save(self.cache_path, {k: v for k, v in cache.items() if k in self._used})
 
@@ -573,9 +669,9 @@ class Scanner:
             all_files = g["base"] + g["upd"] + [x for v in g["dlc"].values() for x in v]
             flags = []
             if not g["base"]:
-                flags.append("Λείπει το Base παιχνίδι")
-                problems.append({"kind": "nobase", "game": bt, "path": all_files[0]["path"],
-                                 "msg": "Υπάρχει Update/DLC αλλά λείπει το Base παιχνίδι"})
+                flags.append(tr("flag_nobase"))
+                problems.append({"kind": "nobase", "game": bt, "path": all_files[0]["path"], "code": "nobase", "args": [],
+                                 "msg": tr("m_nobase")})
             # διπλά
             seen = {}
             for f in all_files:
@@ -585,15 +681,16 @@ class Scanner:
                 if len(fl) > 1 and tid:
                     for f in fl[1:]:
                         same = f["size"] == fl[0]["size"]
-                        msg = (f"Διπλό αρχείο – ίδιο με: {fl[0]['path']}" if same else
-                               f"Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {fl[0]['path']}")
-                        problems.append({"kind": "duplicate", "game": bt, "path": f["path"], "msg": msg})
+                        code = "dup_same" if same else "dup_diff"
+                        problems.append({"kind": "duplicate", "game": bt, "path": f["path"], "code": code,
+                                         "args": [fl[0]["path"]], "msg": tr("m_" + code, a=fl[0]["path"])})
             # παλιά updates
             if len(g["upd"]) > 1:
                 for f in g["upd"]:
                     if (f["ver"] or 0) < (upd_ver or 0):
-                        problems.append({"kind": "oldupd", "game": bt, "path": f["path"],
-                                         "msg": f"Παλιό update #{vnum(f['ver'])} (έχεις και το #{vnum(upd_ver)}) – μπορεί να σβηστεί"})
+                        problems.append({"kind": "oldupd", "game": bt, "path": f["path"], "code": "oldupd",
+                                         "args": [vnum(f["ver"]), vnum(upd_ver)],
+                                         "msg": tr("m_oldupd", a=vnum(f["ver"]), b=vnum(upd_ver))})
             out_games.append({
                 "id": bt, "name": name, "publisher": meta.get("publisher"), "developer": meta.get("developer"),
                 "release": meta.get("releaseDate"), "cats": meta.get("category") or [], "players": meta.get("numberOfPlayers"),
@@ -607,8 +704,8 @@ class Scanner:
                 "flags": flags,
             })
         for u in unknown:
-            problems.append({"kind": "unknown", "game": None, "path": u["path"],
-                             "msg": "Δεν αναγνωρίστηκε (δεν βρέθηκε Title ID ούτε όνομα στη βάση)"})
+            problems.append({"kind": "unknown", "game": None, "path": u["path"], "code": "unknown", "args": [],
+                             "msg": tr("m_unknown")})
         out_games.sort(key=lambda g: g["name"].lower())
         for g in out_games:
             g["problems"] = sum(1 for p in problems if p["game"] == g["id"])
@@ -626,12 +723,11 @@ class Scanner:
             "problems": len(problems), "unknown": len(unknown),
             "size": sum(g["size"] for g in out_games) + sum(u["size"] for u in unknown),
         }
-        result = {"app": APP_NAME, "version": APP_VERSION, "credit": APP_CREDIT, "team": APP_TEAM,
+        result = {"app": APP_NAME, "version": APP_VERSION, "credit": APP_CREDIT, "team": APP_TEAM, "lang": LANG,
                   "generated": int(time.time()), "root": root, "stats": stats,
                   "games": out_games, "problems": problems, "unknown": unknown, "newFiles": sorted(new_rel)}
         self.write_site(result)
-        self.log(f"✓ Ολοκληρώθηκε σε {time.time() - t0:.1f}s · {stats['games']} παιχνίδια · "
-                 f"{stats['withUpd']} με update · {stats['withDlc']} με DLC · {stats['problems']} προβλήματα")
+        self.log(tr("done", t=time.time() - t0, g=stats["games"], u=stats["withUpd"], d=stats["withDlc"], p=stats["problems"]))
         return result, new_games
 
     # ---- εξαγωγή site
@@ -662,15 +758,15 @@ class Scanner:
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
             f.write(HTML_TEMPLATE.replace("{{APP}}", APP_NAME).replace("{{VER}}", APP_VERSION)
                     .replace("{{CREDIT}}", APP_CREDIT).replace("{{TEAM}}", APP_TEAM))
-        self.log(f"🌐 Κατάλογος: {os.path.join(out, 'index.html')}")
+        self.log(tr("catalog_at", p=os.path.join(out, "index.html")))
 
 
 HTML_TEMPLATE = r"""<!DOCTYPE html>
-<html lang="el">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{APP}} · Κατάλογος Nintendo Switch</title>
+<title>{{APP}}</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='6' width='26' height='52' rx='12' fill='%2300c3e3'/%3E%3Crect x='34' y='6' width='26' height='52' rx='12' fill='%23e60012'/%3E%3Ccircle cx='17' cy='21' r='5' fill='white'/%3E%3Ccircle cx='47' cy='43' r='5' fill='white'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -766,33 +862,37 @@ select{background:var(--card);border:1px solid var(--line);color:var(--txt);bord
 /* modal */
 .ov{position:fixed;inset:0;background:var(--ov);backdrop-filter:blur(6px);z-index:50;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:40px 16px}
 .ov.on{display:flex}
-.modal{width:min(1080px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:22px;overflow:hidden;animation:pop .18s ease-out;box-shadow:0 30px 80px var(--shadow)}
+.modal{width:min(1120px,100%);min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:22px;overflow:hidden;animation:pop .18s ease-out;box-shadow:0 30px 80px var(--shadow)}
 @keyframes pop{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
 .hero{position:relative;min-height:220px;background:var(--card2) center/cover no-repeat}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,var(--heroMid) 58%,var(--bg2) 100%)}
-.hero .in{position:relative;z-index:1;display:flex;gap:22px;align-items:flex-end;padding:90px 28px 18px}
+.hero .in{position:relative;z-index:1;display:flex;gap:22px;align-items:flex-end;padding:90px 28px 18px;min-width:0}
+.hero .in>div{min-width:0}.hero h2{overflow-wrap:anywhere}
 .hero img.ic{width:150px;height:150px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.6);object-fit:cover;flex:none}
 .hero .ph{width:150px;height:150px;border-radius:18px;flex:none}
 .hero h2{margin:0 0 6px;font-size:30px;line-height:1.15;letter-spacing:-.02em}
 .hero .sub{color:var(--soft);font-size:14px}
 .x{position:absolute;top:14px;right:14px;z-index:3;width:38px;height:38px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font-size:20px;cursor:pointer}
-.mb{padding:8px 28px 28px;display:grid;grid-template-columns:1.35fr 1fr;gap:26px}
-.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px}
+.mb{padding:8px 28px 28px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px}
+.mb>div{min-width:0}
+.sec{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:16px}
 .sec h4{margin:0 0 12px;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);display:flex;align-items:center;gap:8px}
-.st3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.st3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.pill{min-width:0}.pill .v{overflow-wrap:anywhere}
 .pill{border-radius:14px;padding:12px 14px;border:1px solid var(--line);background:var(--card)}
 .pill .k{font-size:12px;color:var(--mut)}.pill .v{font-size:17px;font-weight:700;margin-top:3px}
 .pill.ok{border-color:rgba(47,210,122,.45);background:rgba(47,210,122,.08)}.pill.ok .v{color:var(--green)}
 .pill.wa{border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.08)}.pill.wa .v{color:var(--amber)}
 .pill.no{border-color:rgba(255,77,141,.4);background:rgba(255,77,141,.07)}.pill.no .v{color:var(--pink)}
 .pill.vi{border-color:rgba(155,123,255,.45);background:rgba(155,123,255,.08)}.pill.vi .v{color:var(--violet)}
-.desc{color:var(--soft);line-height:1.6;font-size:14.5px;white-space:pre-line;max-height:260px;overflow:auto}
-.kv{display:grid;grid-template-columns:120px 1fr;gap:7px 12px;font-size:14px}
+.desc{overflow-wrap:anywhere;color:var(--soft);line-height:1.6;font-size:14.5px;white-space:pre-line;max-height:260px;overflow:auto}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 14px;font-size:14px}
+.kv>div{min-width:0;overflow-wrap:anywhere}
 .kv div:nth-child(odd){color:var(--mut)}
 .tags{display:flex;flex-wrap:wrap;gap:6px}.tag{background:var(--card2);border-radius:8px;padding:3px 9px;font-size:12.5px}
 .files{display:flex;flex-direction:column;gap:6px}
-.file{display:flex;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px}
-.file .p{flex:1;word-break:break-all;font-family:var(--mono);color:var(--soft)}
+.file{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px}
+.file .p{flex:1 1 220px;min-width:0;word-break:break-all;font-family:var(--mono);color:var(--soft)}
 .file .z{color:var(--mut);white-space:nowrap}
 .cp{background:none;border:1px solid var(--line);color:var(--mut);border-radius:7px;cursor:pointer;font-size:12px;padding:3px 7px}
 .cp:hover{color:var(--txt);border-color:var(--blue)}
@@ -800,8 +900,8 @@ select{background:var(--card);border:1px solid var(--line);color:var(--txt);bord
 .dl:last-child{border:none}
 .dl .ok{color:var(--green);font-weight:700;width:18px}.dl .mi{color:var(--dim);width:18px}
 .dl.missing{color:var(--mut)}
-.shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
-.shots img{height:150px;border-radius:10px;scroll-snap-align:start;cursor:zoom-in}
+.shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;max-width:100%;overscroll-behavior-x:contain}
+.shots img{flex:none;height:150px;max-width:85%;object-fit:cover;border-radius:10px;scroll-snap-align:start;cursor:zoom-in}
 .prob{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pink);border-radius:12px;padding:11px 14px;margin-bottom:8px}
 .prob.oldupd{border-left-color:var(--amber)}.prob.misplaced{border-left-color:var(--blue)}.prob.duplicate{border-left-color:var(--violet)}
 .prob .m{font-weight:600;font-size:14px}.prob .p{font-family:var(--mono);font-size:12.5px;color:var(--mut);word-break:break-all;margin-top:3px}
@@ -816,6 +916,8 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
 .thm button{background:none;border:none;color:var(--mut);width:34px;height:32px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
 .thm button:hover{color:var(--txt)}
 .thm button.on{background:var(--card2);color:var(--txt);box-shadow:0 1px 3px var(--shadow)}
+#lng button{font-size:12px;font-weight:700;letter-spacing:.3px;width:38px}
+.ctrls{display:flex;align-items:center;gap:10px;flex:none}
 .pdfw{position:relative}
 .pdfbtn{background:var(--red);border:none;color:#fff;font-weight:700;border-radius:12px;padding:10px 14px;cursor:pointer;white-space:nowrap}
 .pdfbtn:hover{background:var(--red2)}
@@ -844,6 +946,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
 .pa-t th{background:#f1f3f7;text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.4px;color:#555;padding:5px;border-bottom:1px solid #ccc}
 .pa-t thead{display:table-header-group}
 .pa-t td{padding:4px 5px;border-bottom:1px solid #e6e6e6;vertical-align:top}
+.pa-t td:last-child,.pa-t td:nth-child(n+3){white-space:nowrap}
 .pa-t tr{break-inside:avoid;page-break-inside:avoid}
 .pa-t img,.pa-t .pph{width:38px;height:38px;border-radius:6px;object-fit:cover;display:block}
 .pa-t .pph{background:linear-gradient(135deg,#00c3e3,#e60012);color:#fff;font-weight:800;font-size:10pt;display:flex;align-items:center;justify-content:center}
@@ -856,44 +959,61 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
 .pa-pr{border-left:3px solid #c4184f;padding:4px 8px;margin:4px 0;break-inside:avoid}
 .pa-pr .p{font-family:var(--mono);font-size:7.5pt;color:#666;word-break:break-all}
 .pa-f{margin-top:10px;color:#888;font-size:7.5pt;text-align:center}
-@media (max-width:820px){.mb{grid-template-columns:1fr}.hero .in{flex-direction:column;align-items:flex-start;padding-top:60px}.hero img.ic,.hero .ph{width:110px;height:110px}
- .top{flex-wrap:wrap}.search{order:3;max-width:none;flex-basis:100%}.lrow{grid-template-columns:52px 1fr 100px}.lrow .hide{display:none}.st3{grid-template-columns:1fr}}
+@media (max-width:1100px){.mb{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:820px){header{position:relative}
+ .top{flex-wrap:wrap;gap:10px;padding:12px 0}.logo{flex:1 1 auto;font-size:19px}
+ .ctrls{order:3;flex-basis:100%;overflow-x:auto;scrollbar-width:none;gap:8px;padding-bottom:2px}.ctrls::-webkit-scrollbar{display:none}
+ .ctrls>*{flex:none}#sort{max-width:170px}
+ .pdfm{position:fixed;left:12px;right:12px;bottom:12px;top:auto;width:auto}
+ .search{order:2}
+ .ov{padding:0}.modal{border-radius:0;min-height:100vh;border:none}.mb{padding:8px 14px 20px}.hero .in{padding-left:16px;padding-right:16px}
+ .shots img{height:120px}.kv{font-size:13.5px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:0 12px}.thm button{width:30px}
+ .mb{grid-template-columns:1fr}.hero .in{flex-direction:column;align-items:flex-start;padding-top:60px}.hero img.ic,.hero .ph{width:110px;height:110px}
+ .top{flex-wrap:wrap}.search{order:3;max-width:none;flex-basis:100%}.lrow{grid-template-columns:52px 1fr 100px}.lrow .hide{display:none}.st3{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h2{font-size:22px}.st3{grid-template-columns:1fr}.stat b{font-size:22px}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><div class="top">
-  <div class="logo"><div class="jc"><i></i><i></i></div><div>{{APP}}<small id="gen">Κατάλογος Nintendo Switch</small></div></div>
+  <div class="logo"><div class="jc"><i></i><i></i></div><div>{{APP}}<small id="gen"></small></div></div>
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" placeholder="Αναζήτηση τίτλου, εκδότη, Title ID…" autocomplete="off"><kbd>/</kbd></div>
+    <input id="q" data-ph="search" autocomplete="off"><kbd>/</kbd></div>
+  <div class="ctrls">
   <select id="sort">
-    <option value="name">Όνομα (Α→Ω)</option>
-    <option value="added">Πρόσφατα προστέθηκαν</option>
-    <option value="release">Ημ. κυκλοφορίας</option>
-    <option value="size">Μέγεθος</option>
-    <option value="dlc">Περισσότερα DLC</option>
+    <option value="name" data-i="s_name"></option>
+    <option value="added" data-i="s_added"></option>
+    <option value="release" data-i="s_release"></option>
+    <option value="size" data-i="s_size"></option>
+    <option value="dlc" data-i="s_dlc"></option>
   </select>
-  <button class="viewbtn on" id="vGrid" title="Πλέγμα">▦</button>
-  <button class="viewbtn" id="vList" title="Λίστα">☰</button>
-  <div class="thm" id="thm" title="Θέμα">
-    <button data-t="auto" title="Αυτόματο (όπως το σύστημα)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
-    <button data-t="light" title="Φωτεινό"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-    <button data-t="dark" title="Σκοτεινό"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  <button class="viewbtn on" id="vGrid" data-ti="grid">▦</button>
+  <button class="viewbtn" id="vList" data-ti="list">☰</button>
+  <div class="thm" id="lng">
+    <button data-l="el" title="Ελληνικά">ΕΛ</button>
+    <button data-l="en" title="English">EN</button>
   </div>
-  <div class="pdfw"><button class="pdfbtn" id="pdfBtn" title="Αποθήκευση όλων ως PDF">📄 PDF</button>
+  <div class="thm" id="thm">
+    <button data-t="auto" data-ti="th_auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
+    <button data-t="light" data-ti="th_light"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button data-t="dark" data-ti="th_dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+  </div>
+  <div class="pdfw"><button class="pdfbtn" id="pdfBtn" data-ti="pdf_t">📄 PDF</button>
     <div class="pdfm" id="pdfMenu">
-      <button data-pdf="all">📚 Όλα τα παιχνίδια</button>
-      <button data-pdf="view">🔎 Μόνο όσα φαίνονται τώρα <span id="pdfN"></span></button>
-      <label><input type="checkbox" id="pdfDlc" checked> Με λίστα DLC</label>
-      <label><input type="checkbox" id="pdfProb" checked> Με σελίδα προβλημάτων</label>
-      <div class="pdfh">Στο παράθυρο εκτύπωσης διάλεξε<br><b>«Αποθήκευση ως PDF»</b></div>
+      <button data-pdf="all">📚 <span data-i="pdf_all"></span></button>
+      <button data-pdf="view">🔎 <span data-i="pdf_view"></span> <span id="pdfN"></span></button>
+      <label><input type="checkbox" id="pdfDlc" checked> <span data-i="pdf_dlc"></span></label>
+      <label><input type="checkbox" id="pdfProb" checked> <span data-i="pdf_prob"></span></label>
+      <div class="pdfh" data-ih="pdf_hint"></div>
     </div></div>
+  </div>
 </div></div></header>
 
 <main class="wrap">
   <div class="stats" id="stats"></div>
   <div class="tabs">
-    <button class="tab on" data-tab="games">🎮 Παιχνίδια<span class="n" id="nG"></span></button>
-    <button class="tab" data-tab="problems">⚠️ Προβλήματα<span class="n" id="nP"></span></button>
+    <button class="tab on" data-tab="games">🎮 <span data-i="tab_games"></span><span class="n" id="nG"></span></button>
+    <button class="tab" data-tab="problems">⚠️ <span data-i="tab_prob"></span><span class="n" id="nP"></span></button>
   </div>
   <div id="pGames">
     <div class="chips" id="chips"></div>
@@ -910,52 +1030,122 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
 
 <script src="data.js"></script>
 <script>
+/* ---------------- i18n ---------------- */
+const I18N = {
+ el: {
+  sub:"Κατάλογος Nintendo Switch", search:"Αναζήτηση τίτλου, εκδότη, Title ID…",
+  s_name:"Όνομα (Α→Ω)", s_added:"Πρόσφατα προστέθηκαν", s_release:"Ημ. κυκλοφορίας", s_size:"Μέγεθος", s_dlc:"Περισσότερα DLC",
+  grid:"Πλέγμα", list:"Λίστα", th_auto:"Θέμα: Αυτόματο (όπως το σύστημα)", th_light:"Θέμα: Φωτεινό", th_dark:"Θέμα: Σκοτεινό",
+  pdf_t:"Αποθήκευση ως PDF", pdf_all:"Όλα τα παιχνίδια", pdf_view:"Μόνο όσα φαίνονται τώρα", pdf_dlc:"Με λίστα DLC", pdf_prob:"Με σελίδα προβλημάτων",
+  pdf_hint:"Στο παράθυρο εκτύπωσης διάλεξε<br><b>«Αποθήκευση ως PDF»</b>", pdf_wait:"Ετοιμάζω το PDF…",
+  tab_games:"Παιχνίδια", tab_prob:"Προβλήματα",
+  st_games:"Παιχνίδια", st_upd:"Με update (τοπικά)", st_old:"Υπάρχει νεότερο update", st_dlc:"Με DLC · {n} DLC", st_prob:"Προβλήματα", st_files:"{n} αρχεία",
+  updated:"Ενημέρωση", data_src:"Δεδομένα τίτλων",
+  f_all:"Όλα", f_upd:"✅ Με update", f_noupd:"Χωρίς update", f_old:"⚠️ Υπάρχει νεότερο update", f_dlc:"🧩 Με DLC", f_dlcmiss:"Λείπουν DLC",
+  f_new:"🆕 Νέα", f_nobase:"Χωρίς Base", f_prob:"Με προβλήματα",
+  b_new:"ΝΕΟ", b_nobase:"ΧΩΡΙΣ BASE", b_noupd:"✗ Χωρίς update", no_upd:"Χωρίς update", nothing:"Δεν βρέθηκε τίποτα 🙃",
+  copy:"Αντιγραφή", copied:"Αντιγράφηκε η διαδρομή", path:"Διαδρομή:",
+  upd_local:"Update (τοπικά)", newer:"Νεότερο", latest_l:"τελευταίο", not_local:"✗ Δεν υπάρχει τοπικά", available:"Διαθέσιμο", not_released:"Δεν κυκλοφόρησε",
+  base_game:"Base παιχνίδι", exists:"✓ Υπάρχει", missing:"✗ Λείπει", dlc_local:"DLC (τοπικά)", of:"από", no_dlc:"Δεν έχει DLC",
+  problems:"Προβλήματα", desc:"Περιγραφή", files:"Αρχεία", info:"Στοιχεία", publisher:"Εκδότης", release:"Κυκλοφορία", players:"Παίκτες",
+  size_local:"Μέγεθος (τοπικά)", added:"Προστέθηκε", langs:"Γλώσσες", upd_hist:"Ιστορικό update", local:"Τοπικά", latest:"Τελευταίο",
+  no_prob:"Κανένα πρόβλημα 🎉 Όλα είναι στη θέση τους.",
+  g_misplaced:"📁 Σε λάθος φάκελο", g_duplicate:"♊ Διπλά αρχεία", g_oldupd:"🕰 Παλιά updates (περιττά)", g_nobase:"❓ Update/DLC χωρίς Base", g_unknown:"🔍 Δεν αναγνωρίστηκαν",
+  k_misplaced:"Σε λάθος φάκελο", k_duplicate:"Διπλό", k_oldupd:"Παλιό update", k_nobase:"Χωρίς Base", k_unknown:"Άγνωστο",
+  m_misplaced:"Είναι {a} αλλά βρίσκεται σε φάκελο {b}", m_dup_same:"Διπλό αρχείο – ίδιο με: {a}", m_dup_diff:"Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {a}",
+  m_oldupd:"Παλιό update #{a} (έχεις και το #{b}) – μπορεί να σβηστεί", m_nobase:"Υπάρχει Update/DLC αλλά λείπει το Base παιχνίδι", m_unknown:"Δεν αναγνωρίστηκε (δεν βρέθηκε Title ID ούτε όνομα στη βάση)",
+  p_title:"Κατάλογος Nintendo Switch", p_upd:"Ενημέρωση καταλόγου", p_print:"Εκτύπωση", p_games:"Παιχνίδια", p_from:"από", p_withupd:"Με update",
+  p_newer:"Νεότερο update διαθέσιμο", p_withdlc:"Με DLC", p_size:"Μέγεθος", p_game:"Παιχνίδι", p_latest:"Τελευταίο", p_no:"✗ Όχι", p_notown:"που δεν έχεις",
+  nodata:"Δεν βρέθηκε το data.js – τρέξε πρώτα «Scan» από την εφαρμογή.", locale:"el-GR"
+ },
+ en: {
+  sub:"Nintendo Switch catalog", search:"Search title, publisher, Title ID…",
+  s_name:"Name (A→Z)", s_added:"Recently added", s_release:"Release date", s_size:"Size", s_dlc:"Most DLC",
+  grid:"Grid", list:"List", th_auto:"Theme: Auto (follow system)", th_light:"Theme: Light", th_dark:"Theme: Dark",
+  pdf_t:"Save as PDF", pdf_all:"All games", pdf_view:"Only what is shown now", pdf_dlc:"Include DLC list", pdf_prob:"Include problems page",
+  pdf_hint:"In the print window choose<br><b>“Save as PDF”</b>", pdf_wait:"Preparing PDF…",
+  tab_games:"Games", tab_prob:"Problems",
+  st_games:"Games", st_upd:"With update (local)", st_old:"Newer update available", st_dlc:"With DLC · {n} DLC", st_prob:"Problems", st_files:"{n} files",
+  updated:"Updated", data_src:"Title data",
+  f_all:"All", f_upd:"✅ With update", f_noupd:"No update", f_old:"⚠️ Newer update available", f_dlc:"🧩 With DLC", f_dlcmiss:"Missing DLC",
+  f_new:"🆕 New", f_nobase:"No Base", f_prob:"With problems",
+  b_new:"NEW", b_nobase:"NO BASE", b_noupd:"✗ No update", no_upd:"No update", nothing:"Nothing found 🙃",
+  copy:"Copy", copied:"Path copied", path:"Path:",
+  upd_local:"Update (local)", newer:"Newer", latest_l:"latest", not_local:"✗ Not on disk", available:"Available", not_released:"None released",
+  base_game:"Base game", exists:"✓ Present", missing:"✗ Missing", dlc_local:"DLC (local)", of:"of", no_dlc:"No DLC",
+  problems:"Problems", desc:"Description", files:"Files", info:"Details", publisher:"Publisher", release:"Release", players:"Players",
+  size_local:"Size (local)", added:"Added", langs:"Languages", upd_hist:"Update history", local:"Local", latest:"Latest",
+  no_prob:"No problems 🎉 Everything is in its place.",
+  g_misplaced:"📁 In the wrong folder", g_duplicate:"♊ Duplicate files", g_oldupd:"🕰 Old updates (redundant)", g_nobase:"❓ Update/DLC without Base", g_unknown:"🔍 Not recognised",
+  k_misplaced:"Wrong folder", k_duplicate:"Duplicate", k_oldupd:"Old update", k_nobase:"No Base", k_unknown:"Unknown",
+  m_misplaced:"It is {a} but sits in a {b} folder", m_dup_same:"Duplicate file – same as: {a}", m_dup_diff:"Same game/version twice (different size, please check) – also: {a}",
+  m_oldupd:"Old update #{a} (you also have #{b}) – can be deleted", m_nobase:"Update/DLC present but the Base game is missing", m_unknown:"Not recognised (no Title ID and no name match in the database)",
+  p_title:"Nintendo Switch catalog", p_upd:"Catalog updated", p_print:"Printed", p_games:"Games", p_from:"of", p_withupd:"With update",
+  p_newer:"Newer update available", p_withdlc:"With DLC", p_size:"Size", p_game:"Game", p_latest:"Latest", p_no:"✗ No", p_notown:"you don't have",
+  nodata:"data.js not found – run “Scan” from the app first.", locale:"en-GB"
+ }
+};
+function localStorageGet(k){ try{return localStorage.getItem(k)}catch(e){return null} }
+function localStorageSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
+let LANG = localStorageGet("ss_lang") || (window.SWITCH_DATA && window.SWITCH_DATA.lang) || ((navigator.language||"en").toLowerCase().startsWith("el") ? "el" : "en");
+const T = (k, vars) => { let s = (I18N[LANG]||I18N.en)[k] ?? I18N.en[k] ?? k; if (vars) for (const v in vars) s = s.split("{"+v+"}").join(vars[v]); return s; };
+const KIND = {base:"BASE", upd:"UPDATE", dlc:"DLC"};
+function pmsg(p){
+  if (!p.code) return p.msg;
+  const a = p.args || [];
+  const map = {misplaced:["m_misplaced",{a:KIND[a[0]]||a[0], b:KIND[a[1]]||a[1]}], dup_same:["m_dup_same",{a:a[0]}], dup_diff:["m_dup_diff",{a:a[0]}],
+               oldupd:["m_oldupd",{a:a[0], b:a[1]}], nobase:["m_nobase"], unknown:["m_unknown"]};
+  const m = map[p.code]; return m ? T(m[0], m[1]) : p.msg;
+}
+
 const D = window.SWITCH_DATA;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const gb = n => n >= 1e9 ? (n/1e9).toFixed(2)+" GB" : (n/1e6).toFixed(0)+" MB";
 const dYMD = n => { if(!n) return "–"; const s=String(n); return s.slice(6,8)+"/"+s.slice(4,6)+"/"+s.slice(0,4); };
 const dISO = s => s ? s.split("-").reverse().join("/") : "–";
-const dTS = t => { const d=new Date(t*1000); return d.toLocaleDateString("el-GR")+" "+d.toLocaleTimeString("el-GR",{hour:"2-digit",minute:"2-digit"}); };
+const dTS = t => { const d=new Date(t*1000), L=T("locale"); return d.toLocaleDateString(L)+" "+d.toLocaleTimeString(L,{hour:"2-digit",minute:"2-digit"}); };
 const initials = n => n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
 const NEWDAYS = 14, now = Date.now()/1000;
 
-if (!D) { document.body.innerHTML = '<div class="empty">Δεν βρέθηκε το data.js – τρέξε πρώτα «Scan» από την εφαρμογή.</div>'; }
+if (!D) { document.body.innerHTML = '<div class="empty">'+T("nodata")+'</div>'; }
 
 const G = D.games;
 G.forEach(g => { g.recent = g.isNew || (now - g.added) < NEWDAYS*86400; g._s = (g.name+" "+(g.publisher||"")+" "+g.id+" "+(g.cats||[]).join(" ")).toLowerCase(); });
 
 const FILTERS = [
-  ["all","Όλα", g=>true],
-  ["upd","✅ Με update", g=>g.upd.have],
-  ["noupd","Χωρίς update", g=>!g.upd.have],
-  ["old","⚠️ Υπάρχει νεότερο update", g=>g.upd.outdated],
-  ["dlc","🧩 Με DLC", g=>g.dlc.have>0],
-  ["dlcmiss","Λείπουν DLC", g=>g.dlc.total>g.dlc.have],
-  ["new","🆕 Νέα", g=>g.recent],
-  ["nobase","Χωρίς Base", g=>!g.base.have],
-  ["prob","Με προβλήματα", g=>g.problems>0],
+  ["all", g=>true], ["upd", g=>g.upd.have], ["noupd", g=>!g.upd.have], ["old", g=>g.upd.outdated],
+  ["dlc", g=>g.dlc.have>0], ["dlcmiss", g=>g.dlc.total>g.dlc.have], ["new", g=>g.recent],
+  ["nobase", g=>!g.base.have], ["prob", g=>g.problems>0],
 ];
 let st = {f:"all", q:"", sort:"name", view: localStorageGet("ss_view") || "grid", cat:null};
-function localStorageGet(k){ try{return localStorage.getItem(k)}catch(e){return null} }
-function localStorageSet(k,v){ try{localStorage.setItem(k,v)}catch(e){} }
+
+function applyStatic(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll("[data-i]").forEach(e => e.textContent = T(e.dataset.i));
+  document.querySelectorAll("[data-ih]").forEach(e => e.innerHTML = T(e.dataset.ih));
+  document.querySelectorAll("[data-ti]").forEach(e => e.title = T(e.dataset.ti));
+  document.querySelectorAll("[data-ph]").forEach(e => e.placeholder = T(e.dataset.ph));
+  document.querySelectorAll("#lng button").forEach(b => b.classList.toggle("on", b.dataset.l===LANG));
+  document.title = "{{APP}} · " + T("sub");
+}
 
 function renderStats(){
   const s = D.stats;
-  const items = [["bl",s.games,"Παιχνίδια","all"],["g",s.withUpd,"Με update (τοπικά)","upd"],["a",s.outdated,"Υπάρχει νεότερο update","old"],
-    ["v",s.withDlc,"Με DLC · "+s.dlcFiles+" DLC","dlc"],["r",s.problems,"Προβλήματα","__p"],["",gb(s.size),s.files+" αρχεία","all"]];
+  const items = [["bl",s.games,T("st_games"),"all"],["g",s.withUpd,T("st_upd"),"upd"],["a",s.outdated,T("st_old"),"old"],
+    ["v",s.withDlc,T("st_dlc",{n:s.dlcFiles}),"dlc"],["r",s.problems,T("st_prob"),"__p"],["",gb(s.size),T("st_files",{n:s.files}),"all"]];
   $("#stats").innerHTML = items.map(([c,v,l,f])=>`<div class="stat ${c}" data-f="${f}"><b>${v}</b><span>${l}</span></div>`).join("");
   $("#stats").querySelectorAll(".stat").forEach(e=>e.onclick=()=>{ const f=e.dataset.f; if(f==="__p") return tab("problems"); tab("games"); st.f=f; draw(); });
   $("#nG").textContent = s.games; $("#nP").textContent = s.problems;
-  $("#gen").textContent = "Ενημέρωση: " + dTS(D.generated) + " · " + D.root;
-  $("#foot").innerHTML = `${esc(D.app)} v${esc(D.version)} · Developer: <b>${esc(D.credit)}</b> · ${esc(D.team)} · Δεδομένα τίτλων: <a href="https://github.com/blawar/titledb" target="_blank">titledb</a> / Nintendo eShop`;
+  $("#gen").textContent = T("updated") + ": " + dTS(D.generated) + " · " + D.root;
+  $("#foot").innerHTML = `${esc(D.app)} v${esc(D.version)} · Developer: <b>${esc(D.credit)}</b> · ${esc(D.team)} · ${T("data_src")}: <a href="https://github.com/blawar/titledb" target="_blank">titledb</a> / Nintendo eShop`;
 }
 
 function chips(){
   const cats = {};
   G.forEach(g => (g.cats||[]).forEach(c => cats[c]=(cats[c]||0)+1));
   const top = Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  $("#chips").innerHTML = FILTERS.map(([k,l,fn])=>{ const n=G.filter(fn).length; return (k!=="all" && !n) ? "" : `<span class="chip ${st.f===k?"on":""}" data-f="${k}">${l}<span class="c">${n}</span></span>`; }).join("")
+  $("#chips").innerHTML = FILTERS.map(([k,fn])=>{ const n=G.filter(fn).length; return (k!=="all" && !n) ? "" : `<span class="chip ${st.f===k?"on":""}" data-f="${k}">${T("f_"+k)}<span class="c">${n}</span></span>`; }).join("")
     + `<span style="width:1px;background:var(--line);margin:0 4px"></span>`
     + top.map(([c,n])=>`<span class="chip ${st.cat===c?"on":""}" data-c="${esc(c)}">${esc(c)}<span class="c">${n}</span></span>`).join("");
   $("#chips").querySelectorAll(".chip").forEach(e=>e.onclick=()=>{ if(e.dataset.f){st.f=e.dataset.f} else {st.cat = st.cat===e.dataset.c?null:e.dataset.c} draw(); });
@@ -968,20 +1158,20 @@ function cover(g, cls=""){
 }
 function badges(g){
   let b = [];
-  if (g.recent) b.push(`<span class="b new">ΝΕΟ</span>`);
-  if (!g.base.have) b.push(`<span class="b nob">ΧΩΡΙΣ BASE</span>`);
+  if (g.recent) b.push(`<span class="b new">${T("b_new")}</span>`);
+  if (!g.base.have) b.push(`<span class="b nob">${T("b_nobase")}</span>`);
   if (g.upd.have) b.push(`<span class="b ${g.upd.outdated?"old":"upd"}">${g.upd.outdated?"⚠ ":"✓ "}UPD #${g.upd.num ?? "?"}${g.upd.outdated?" / #"+g.upd.latestNum:""}</span>`);
-  else if (g.upd.latest) b.push(`<span class="b noupd">✗ Χωρίς update</span>`);
+  else if (g.upd.latest) b.push(`<span class="b noupd">${T("b_noupd")}</span>`);
   if (g.dlc.have) b.push(`<span class="b dlc">🧩 DLC ${g.dlc.have}/${g.dlc.total}</span>`);
   return b.join("");
 }
 function fmt(g){ const f=(g.base.files[0]||g.upd.files[0]||{}).fmt; return f?`<span class="b fmt">${f}</span>`:""; }
 
 function filtered(){
-  const fn = FILTERS.find(f=>f[0]===st.f)[2];
+  const fn = FILTERS.find(f=>f[0]===st.f)[1];
   const q = st.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let L = G.filter(g => fn(g) && (!st.cat || (g.cats||[]).includes(st.cat)) && q.every(w => g._s.includes(w)));
-  const S = {name:(a,b)=>a.name.localeCompare(b.name,"el"), added:(a,b)=>b.added-a.added, release:(a,b)=>(b.release||0)-(a.release||0),
+  const S = {name:(a,b)=>a.name.localeCompare(b.name,LANG), added:(a,b)=>b.added-a.added, release:(a,b)=>(b.release||0)-(a.release||0),
              size:(a,b)=>b.size-a.size, dlc:(a,b)=>b.dlc.have-a.dlc.have};
   return L.sort(S[st.sort]);
 }
@@ -990,11 +1180,11 @@ function draw(){
   chips();
   const L = filtered();
   $("#vGrid").classList.toggle("on", st.view==="grid"); $("#vList").classList.toggle("on", st.view==="list");
-  if (!L.length) { $("#out").innerHTML = `<div class="empty">Δεν βρέθηκε τίποτα 🙃</div>`; return; }
+  if (!L.length) { $("#out").innerHTML = `<div class="empty">${T("nothing")}</div>`; return; }
   if (st.view === "grid") {
     $("#out").innerHTML = `<div class="grid">` + L.map(g=>`
       <div class="card" data-id="${g.id}">
-        <div class="cover">${cover(g)}<div class="tl">${badges(g)}</div><div class="tr">${fmt(g)}</div>${g.problems?`<span class="warn-dot" title="Προβλήματα">⚠ ${g.problems}</span>`:""}</div>
+        <div class="cover">${cover(g)}<div class="tl">${badges(g)}</div><div class="tr">${fmt(g)}</div>${g.problems?`<span class="warn-dot" title="${T("problems")}">⚠ ${g.problems}</span>`:""}</div>
         <div class="meta"><h3>${esc(g.name)}</h3><div class="pub">${esc(g.publisher||"—")}</div>
           <div class="row"><span>${gb(g.size)}</span><span>${g.release?String(g.release).slice(0,4):""}</span></div></div>
       </div>`).join("") + `</div>`;
@@ -1002,7 +1192,7 @@ function draw(){
     $("#out").innerHTML = `<div class="list">` + L.map(g=>`
       <div class="lrow" data-id="${g.id}">${cover(g)}
         <div><div class="t">${esc(g.name)}</div><div class="s">${esc(g.publisher||"—")} · ${g.id}</div></div>
-        <div>${g.upd.have?`<span class="b ${g.upd.outdated?"old":"upd"}">UPD #${g.upd.num ?? "?"}</span>`:`<span class="s">Χωρίς update</span>`}</div>
+        <div>${g.upd.have?`<span class="b ${g.upd.outdated?"old":"upd"}">UPD #${g.upd.num ?? "?"}</span>`:`<span class="s">${T("no_upd")}</span>`}</div>
         <div class="hide">${g.dlc.have?`<span class="b dlc">DLC ${g.dlc.have}/${g.dlc.total}</span>`:(g.dlc.total?`<span class="s">0/${g.dlc.total} DLC</span>`:`<span class="s">—</span>`)}</div>
         <div class="s hide">${dYMD(g.release)}</div><div class="s">${gb(g.size)}</div>
       </div>`).join("") + `</div>`;
@@ -1013,21 +1203,23 @@ function draw(){
 function fileRows(files){
   if (!files.length) return `<div class="s" style="color:var(--mut)">—</div>`;
   return `<div class="files">` + files.map(f=>`<div class="file"><span class="b fmt">${esc(f.fmt)}</span><span class="p">${esc(f.path)}</span>
-    <span class="z">${f.ver!=null&&f.ver>0?"v"+f.ver+" · ":""}${gb(f.size)}</span><button class="cp" data-cp="${esc(D.root.replace(/[\\\/]$/,"")+"\\"+f.path)}">Αντιγραφή</button></div>`).join("") + `</div>`;
+    <span class="z">${f.ver!=null&&f.ver>0?"v"+f.ver+" · ":""}${gb(f.size)}</span><button class="cp" data-cp="${esc(D.root.replace(/[\\\/]$/,"")+"\\"+f.path)}">${T("copy")}</button></div>`).join("") + `</div>`;
 }
 
+let openId = null;
 function openGame(id){
   const g = G.find(x=>x.id===id); if(!g) return;
+  openId = id;
   const u = g.upd;
   const updPill = u.have
-     ? (u.outdated ? `<div class="pill wa"><div class="k">Update (τοπικά)</div><div class="v">#${u.num ?? "?"}${u.date?" · "+dISO(u.date):""}</div><div class="k" style="margin-top:4px">Νεότερο: #${u.latestNum} (${dISO(u.latestDate)})</div></div>`
-                   : `<div class="pill ok"><div class="k">Update (τοπικά)</div><div class="v">✓ #${u.num ?? "?"} · τελευταίο</div><div class="k" style="margin-top:4px">${u.date?dISO(u.date):""}</div></div>`)
-     : (u.latest ? `<div class="pill no"><div class="k">Update</div><div class="v">✗ Δεν υπάρχει τοπικά</div><div class="k" style="margin-top:4px">Διαθέσιμο: #${u.latestNum} (${dISO(u.latestDate)})</div></div>`
-                 : `<div class="pill"><div class="k">Update</div><div class="v">Δεν κυκλοφόρησε</div></div>`);
-  const basePill = g.base.have ? `<div class="pill ok"><div class="k">Base παιχνίδι</div><div class="v">✓ Υπάρχει</div><div class="k" style="margin-top:4px">${g.base.files.map(f=>f.fmt).join(" + ")}</div></div>`
-                               : `<div class="pill no"><div class="k">Base παιχνίδι</div><div class="v">✗ Λείπει</div></div>`;
-  const dlcPill = g.dlc.total ? `<div class="pill ${g.dlc.have?"vi":""}"><div class="k">DLC (τοπικά)</div><div class="v">${g.dlc.have} από ${g.dlc.total}</div></div>`
-                              : `<div class="pill"><div class="k">DLC</div><div class="v">Δεν έχει DLC</div></div>`;
+     ? (u.outdated ? `<div class="pill wa"><div class="k">${T("upd_local")}</div><div class="v">#${u.num ?? "?"}${u.date?" · "+dISO(u.date):""}</div><div class="k" style="margin-top:4px">${T("newer")}: #${u.latestNum} (${dISO(u.latestDate)})</div></div>`
+                   : `<div class="pill ok"><div class="k">${T("upd_local")}</div><div class="v">✓ #${u.num ?? "?"} · ${T("latest_l")}</div><div class="k" style="margin-top:4px">${u.date?dISO(u.date):""}</div></div>`)
+     : (u.latest ? `<div class="pill no"><div class="k">Update</div><div class="v">${T("not_local")}</div><div class="k" style="margin-top:4px">${T("available")}: #${u.latestNum} (${dISO(u.latestDate)})</div></div>`
+                 : `<div class="pill"><div class="k">Update</div><div class="v">${T("not_released")}</div></div>`);
+  const basePill = g.base.have ? `<div class="pill ok"><div class="k">${T("base_game")}</div><div class="v">${T("exists")}</div><div class="k" style="margin-top:4px">${g.base.files.map(f=>f.fmt).join(" + ")}</div></div>`
+                               : `<div class="pill no"><div class="k">${T("base_game")}</div><div class="v">${T("missing")}</div></div>`;
+  const dlcPill = g.dlc.total ? `<div class="pill ${g.dlc.have?"vi":""}"><div class="k">${T("dlc_local")}</div><div class="v">${g.dlc.have} ${T("of")} ${g.dlc.total}</div></div>`
+                              : `<div class="pill"><div class="k">DLC</div><div class="v">${T("no_dlc")}</div></div>`;
   const dlcList = g.dlc.items.map(d=>`<div class="dl ${d.have?"":"missing"}"><span class="${d.have?"ok":"mi"}">${d.have?"✓":"○"}</span><span style="flex:1">${esc(d.name)}</span><span class="s" style="color:var(--mut);font-size:12px">${d.id||""}</span></div>`).join("");
   const probs = D.problems.filter(p=>p.game===g.id);
   $("#modal").innerHTML = `
@@ -1036,47 +1228,47 @@ function openGame(id){
      <div class="tl" style="position:static;flex-direction:row;flex-wrap:wrap;margin-top:10px">${badges(g)}</div></div></div></div>
    <div class="mb"><div>
      <div class="st3">${basePill}${updPill}${dlcPill}</div>
-     ${probs.length?`<div class="sec"><h4>⚠️ Προβλήματα</h4>${probs.map(p=>`<div class="prob ${p.kind}"><div><div class="m">${esc(p.msg)}</div><div class="p">${esc(p.path)}</div></div></div>`).join("")}</div>`:""}
-     ${g.desc?`<div class="sec"><h4>Περιγραφή</h4>${g.intro?`<div style="font-weight:700;margin-bottom:8px">${esc(g.intro)}</div>`:""}<div class="desc">${esc(g.desc)}</div></div>`:""}
+     ${probs.length?`<div class="sec"><h4>⚠️ ${T("problems")}</h4>${probs.map(p=>`<div class="prob ${p.kind}"><div><div class="m">${esc(pmsg(p))}</div><div class="p">${esc(p.path)}</div></div></div>`).join("")}</div>`:""}
+     ${g.desc?`<div class="sec"><h4>${T("desc")}</h4>${g.intro?`<div style="font-weight:700;margin-bottom:8px">${esc(g.intro)}</div>`:""}<div class="desc">${esc(g.desc)}</div></div>`:""}
      ${g.shots.length?`<div class="sec"><h4>Screenshots</h4><div class="shots">${g.shots.map(s=>`<img loading="lazy" src="${esc(s)}" data-lb="${esc(s)}">`).join("")}</div></div>`:""}
-     <div class="sec"><h4>📦 Αρχεία</h4>
+     <div class="sec"><h4>📦 ${T("files")}</h4>
        <div style="margin:4px 0 6px;color:var(--mut);font-size:13px">Base</div>${fileRows(g.base.files)}
        <div style="margin:12px 0 6px;color:var(--mut);font-size:13px">Update</div>${fileRows(u.files)}
        <div style="margin:12px 0 6px;color:var(--mut);font-size:13px">DLC</div>${fileRows(g.dlc.items.flatMap(d=>d.files))}
      </div>
    </div><div>
-     <div class="sec"><h4>Στοιχεία</h4><div class="kv">
+     <div class="sec"><h4>${T("info")}</h4><div class="kv">
        <div>Title ID</div><div style="font-family:var(--mono)">${g.id}</div>
-       <div>Εκδότης</div><div>${esc(g.publisher||"–")}</div>
+       <div>${T("publisher")}</div><div>${esc(g.publisher||"–")}</div>
        ${g.developer?`<div>Developer</div><div>${esc(g.developer)}</div>`:""}
-       <div>Κυκλοφορία</div><div>${dYMD(g.release)}</div>
-       <div>Παίκτες</div><div>${g.players||"–"}</div>
-       <div>Μέγεθος (τοπικά)</div><div>${gb(g.size)}</div>
-       <div>Προστέθηκε</div><div>${dTS(g.added)}</div>
-       ${g.langs.length?`<div>Γλώσσες</div><div>${g.langs.map(esc).join(", ")}</div>`:""}
+       <div>${T("release")}</div><div>${dYMD(g.release)}</div>
+       <div>${T("players")}</div><div>${g.players||"–"}</div>
+       <div>${T("size_local")}</div><div>${gb(g.size)}</div>
+       <div>${T("added")}</div><div>${dTS(g.added)}</div>
+       ${g.langs.length?`<div>${T("langs")}</div><div>${g.langs.map(esc).join(", ")}</div>`:""}
      </div>${g.cats.length?`<div class="tags" style="margin-top:12px">${g.cats.map(c=>`<span class="tag">${esc(c)}</span>`).join("")}</div>`:""}</div>
      ${g.dlc.total?`<div class="sec"><h4>🧩 DLC · ${g.dlc.have}/${g.dlc.total}</h4>${dlcList}</div>`:""}
-     ${u.latest?`<div class="sec"><h4>Ιστορικό update</h4><div class="kv"><div>Τοπικά</div><div>${u.have?"#"+u.num+" (v"+u.ver+")":"—"}</div><div>Τελευταίο</div><div>#${u.latestNum} (v${u.latest}) · ${dISO(u.latestDate)}</div></div></div>`:""}
+     ${u.latest?`<div class="sec"><h4>${T("upd_hist")}</h4><div class="kv"><div>${T("local")}</div><div>${u.have?"#"+(u.num ?? "?")+" (v"+u.ver+")":"—"}</div><div>${T("latest")}</div><div>#${u.latestNum} (v${u.latest}) · ${dISO(u.latestDate)}</div></div></div>`:""}
    </div></div>`;
   $("#ov").classList.add("on"); document.body.style.overflow="hidden";
   $("#modal").querySelectorAll("[data-lb]").forEach(i=>i.onclick=()=>{ $("#lbi").src=i.dataset.lb; $("#lb").classList.add("on"); });
   bindCopy($("#modal"));
   history.replaceState(null,"","#"+g.id);
 }
-function closeM(){ $("#ov").classList.remove("on"); document.body.style.overflow=""; history.replaceState(null,"",location.pathname); }
+function closeM(){ openId = null; $("#ov").classList.remove("on"); document.body.style.overflow=""; history.replaceState(null,"",location.pathname); }
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("on"),1600); }
 function bindCopy(root){ root.querySelectorAll("[data-cp]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const t=b.dataset.cp;
-  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Αντιγράφηκε η διαδρομή")).catch(()=>{ prompt("Διαδρομή:", t); }); }); }
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(T("copied"))).catch(()=>{ prompt(T("path"), t); }); }); }
 
 function renderProblems(){
   const P = D.problems;
-  if (!P.length) { $("#pProblems").innerHTML = `<div class="empty">Κανένα πρόβλημα 🎉 Όλα είναι στη θέση τους.</div>`; return; }
-  const groups = [["misplaced","📁 Σε λάθος φάκελο"],["duplicate","♊ Διπλά αρχεία"],["oldupd","🕰 Παλιά updates (περιττά)"],["nobase","❓ Update/DLC χωρίς Base"],["unknown","🔍 Δεν αναγνωρίστηκαν"]];
+  if (!P.length) { $("#pProblems").innerHTML = `<div class="empty">${T("no_prob")}</div>`; return; }
+  const groups = ["misplaced","duplicate","oldupd","nobase","unknown"];
   const name = id => (G.find(g=>g.id===id)||{}).name || "";
-  $("#pProblems").innerHTML = groups.map(([k,l])=>{ const L=P.filter(p=>p.kind===k); if(!L.length) return "";
-    return `<h3 style="margin:22px 0 10px">${l} <span style="color:var(--mut);font-weight:400">(${L.length})</span></h3>` + L.map(p=>`
-     <div class="prob ${k}"><div style="flex:1"><div class="m">${p.game?`<span class="g" data-g="${p.game}">${esc(name(p.game))}</span> · `:""}${esc(p.msg)}</div><div class="p">${esc(p.path)}</div></div>
-     <button class="cp" data-cp="${esc(D.root.replace(/[\\\/]$/,"")+"\\"+p.path)}">Αντιγραφή</button></div>`).join(""); }).join("");
+  $("#pProblems").innerHTML = groups.map(k=>{ const L=P.filter(p=>p.kind===k); if(!L.length) return "";
+    return `<h3 style="margin:22px 0 10px">${T("g_"+k)} <span style="color:var(--mut);font-weight:400">(${L.length})</span></h3>` + L.map(p=>`
+     <div class="prob ${k}"><div style="flex:1"><div class="m">${p.game?`<span class="g" data-g="${p.game}">${esc(name(p.game))}</span> · `:""}${esc(pmsg(p))}</div><div class="p">${esc(p.path)}</div></div>
+     <button class="cp" data-cp="${esc(D.root.replace(/[\\\/]$/,"")+"\\"+p.path)}">${T("copy")}</button></div>`).join(""); }).join("");
   $("#pProblems").querySelectorAll("[data-g]").forEach(e=>e.onclick=()=>openGame(e.dataset.g));
   bindCopy($("#pProblems"));
 }
@@ -1090,30 +1282,35 @@ function setTheme(m){
   document.documentElement.setAttribute("data-theme", m); localStorageSet("ss_theme", m);
   document.querySelectorAll("#thm button").forEach(b=>b.classList.toggle("on", b.dataset.t===m));
 }
+function setLang(l){
+  LANG = l; localStorageSet("ss_lang", l);
+  applyStatic();
+  if (D) { renderStats(); renderProblems(); draw(); if (openId) openGame(openId); }
+}
 setTheme(localStorageGet("ss_theme") || "auto");
-document.querySelectorAll("#thm button").forEach(b=>b.onclick=()=>{ setTheme(b.dataset.t); toast({auto:"Θέμα: Αυτόματο",light:"Θέμα: Φωτεινό",dark:"Θέμα: Σκοτεινό"}[b.dataset.t]); });
+document.querySelectorAll("#thm button").forEach(b=>b.onclick=()=>{ setTheme(b.dataset.t); toast(T("th_"+b.dataset.t)); });
+document.querySelectorAll("#lng button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 
 function buildPrint(list, withDlc, withProb){
-  const s = D.stats, ids = new Set(list.map(g=>g.id));
-  const ph = g => `<div class="pph">${esc(initials(g.name))}</div>`;
+  const ids = new Set(list.map(g=>g.id));
   const img = g => `<div class="pph" style="position:relative">${esc(initials(g.name))}${(g.icon||g.iconRemote)?`<img style="position:absolute;inset:0" src="${esc(g.icon||g.iconRemote)}" onerror="this.remove()">`:""}</div>`;
   const upd = g => { const u=g.upd;
     if (u.have) return `<span class="${u.outdated?"pa-wa":"pa-ok"}">✓ #${u.num ?? "?"}</span>${u.date?`<div class="pa-s">${dISO(u.date)}</div>`:""}`;
-    return u.latest ? `<span class="pa-no">✗ Όχι</span>` : `<span class="pa-mu">—</span>`; };
+    return u.latest ? `<span class="pa-no">${T("p_no")}</span>` : `<span class="pa-mu">—</span>`; };
   const latest = g => g.upd.latest ? `#${g.upd.latestNum}${g.upd.outdated?' <span class="pa-wa">⚠</span>':(g.upd.have?' <span class="pa-ok">✓</span>':"")}<div class="pa-s">${dISO(g.upd.latestDate)}</div>` : `<span class="pa-mu">—</span>`;
   const dlc = g => g.dlc.total ? `<span class="${g.dlc.have===g.dlc.total?"pa-ok":(g.dlc.have?"pa-wa":"pa-mu")}">${g.dlc.have}/${g.dlc.total}</span>` : `<span class="pa-mu">—</span>`;
-  const dlcList = g => (!withDlc || !g.dlc.have) ? "" : `<div class="pa-dl">🧩 ${g.dlc.items.filter(d=>d.have).map(d=>esc(d.name)).join(" · ")}${g.dlc.total>g.dlc.have?` <span class="m">(+${g.dlc.total-g.dlc.have} που δεν έχεις)</span>`:""}</div>`;
+  const dlcList = g => (!withDlc || !g.dlc.have) ? "" : `<div class="pa-dl">🧩 ${g.dlc.items.filter(d=>d.have).map(d=>esc(d.name)).join(" · ")}${g.dlc.total>g.dlc.have?` <span class="m">(+${g.dlc.total-g.dlc.have} ${T("p_notown")})</span>`:""}</div>`;
   const tot = list.reduce((a,g)=>a+g.size,0);
   let h = `<div class="pa-h"><div class="jc"><i style="background:#00c3e3"></i><i style="background:#e60012"></i></div>
-    <div><h1>${esc(D.app)} · Κατάλογος Nintendo Switch</h1><div class="pa-s">${esc(D.root)}</div></div>
-    <div class="d">Ενημέρωση καταλόγου: ${dTS(D.generated)}<br>Εκτύπωση: ${dTS(Date.now()/1000)}</div></div>
+    <div><h1>${esc(D.app)} · ${T("p_title")}</h1><div class="pa-s">${esc(D.root)}</div></div>
+    <div class="d">${T("p_upd")}: ${dTS(D.generated)}<br>${T("p_print")}: ${dTS(Date.now()/1000)}</div></div>
    <div class="pa-st">
-    <div><b>${list.length}</b><span>Παιχνίδια${list.length!==G.length?" (από "+G.length+")":""}</span></div>
-    <div><b>${list.filter(g=>g.upd.have).length}</b><span>Με update</span></div>
-    <div><b>${list.filter(g=>g.upd.outdated).length}</b><span>Νεότερο update διαθέσιμο</span></div>
-    <div><b>${list.filter(g=>g.dlc.have).length}</b><span>Με DLC · ${list.reduce((a,g)=>a+g.dlc.have,0)} DLC</span></div>
-    <div><b>${gb(tot)}</b><span>Μέγεθος</span></div></div>
-   <table class="pa-t"><thead><tr><th></th><th>Παιχνίδι</th><th>Base</th><th>Update (τοπικά)</th><th>Τελευταίο</th><th>DLC</th><th>Μέγεθος</th></tr></thead><tbody>`
+    <div><b>${list.length}</b><span>${T("p_games")}${list.length!==G.length?" ("+T("p_from")+" "+G.length+")":""}</span></div>
+    <div><b>${list.filter(g=>g.upd.have).length}</b><span>${T("p_withupd")}</span></div>
+    <div><b>${list.filter(g=>g.upd.outdated).length}</b><span>${T("p_newer")}</span></div>
+    <div><b>${list.filter(g=>g.dlc.have).length}</b><span>${T("p_withdlc")} · ${list.reduce((a,g)=>a+g.dlc.have,0)} DLC</span></div>
+    <div><b>${gb(tot)}</b><span>${T("p_size")}</span></div></div>
+   <table class="pa-t"><thead><tr><th></th><th>${T("p_game")}</th><th>Base</th><th>${T("upd_local")}</th><th>${T("p_latest")}</th><th>DLC</th><th>${T("p_size")}</th></tr></thead><tbody>`
    + list.map(g=>`<tr><td>${img(g)}</td>
       <td><div class="pa-n">${esc(g.name)}</div><div class="pa-s">${esc(g.publisher||"")}${g.release?" · "+String(g.release).slice(0,4):""} · ${g.id} · ${(g.base.files[0]||g.upd.files[0]||{}).fmt||""}</div>${dlcList(g)}</td>
       <td>${g.base.have?'<span class="pa-ok">✓</span>':'<span class="pa-no">✗</span>'}</td>
@@ -1121,23 +1318,23 @@ function buildPrint(list, withDlc, withProb){
    + `</tbody></table>`;
   const P = D.problems.filter(p => !p.game || ids.has(p.game));
   if (withProb && P.length) {
-    const L = {misplaced:"Σε λάθος φάκελο",duplicate:"Διπλό",oldupd:"Παλιό update",nobase:"Χωρίς Base",unknown:"Άγνωστο"};
     const nm = id => (G.find(g=>g.id===id)||{}).name || "";
-    h += `<div class="pa-pb"><h2>⚠ Προβλήματα (${P.length})</h2>` + P.map(p=>`<div class="pa-pr"><b>${L[p.kind]||p.kind}</b>${p.game?" · "+esc(nm(p.game)):""} — ${esc(p.msg)}<div class="p">${esc(p.path)}</div></div>`).join("") + `</div>`;
+    h += `<div class="pa-pb"><h2>⚠ ${T("problems")} (${P.length})</h2>` + P.map(p=>`<div class="pa-pr"><b>${T("k_"+p.kind)}</b>${p.game?" · "+esc(nm(p.game)):""} — ${esc(pmsg(p))}<div class="p">${esc(p.path)}</div></div>`).join("") + `</div>`;
   }
   h += `<div class="pa-f">${esc(D.app)} v${esc(D.version)} · Developer: ${esc(D.credit)} · ${esc(D.team)}</div>`;
   $("#printArea").innerHTML = h;
 }
 function doPdf(mode){
   $("#pdfMenu").classList.remove("on");
-  const list = mode==="view" ? filtered() : [...G].sort((a,b)=>a.name.localeCompare(b.name,"el"));
+  const list = mode==="view" ? filtered() : [...G].sort((a,b)=>a.name.localeCompare(b.name,LANG));
   buildPrint(list, $("#pdfDlc").checked, $("#pdfProb").checked);
   const imgs = [...$("#printArea").querySelectorAll("img")];
-  toast("Ετοιμάζω το PDF…");
+  toast(T("pdf_wait"));
   Promise.race([Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))), new Promise(r=>setTimeout(r,6000))])
     .then(()=>setTimeout(()=>window.print(),150));
 }
 
+applyStatic();
 if (D) {
   renderStats(); renderProblems(); draw();
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
@@ -1157,7 +1354,9 @@ if (D) {
   $("#pdfMenu").querySelectorAll("[data-pdf]").forEach(b => b.onclick = () => doPdf(b.dataset.pdf));
   const prefs = localStorageGet("ss_pdf"); if (prefs) { const [a,b]=prefs.split(","); $("#pdfDlc").checked=a==="1"; $("#pdfProb").checked=b==="1"; }
   ["#pdfDlc","#pdfProb"].forEach(s=>$(s).onchange=()=>localStorageSet("ss_pdf",($("#pdfDlc").checked?1:0)+","+($("#pdfProb").checked?1:0)));
-  if (location.search.includes("pdf")) setTimeout(()=>doPdf("all"), 400);
+  const qs = new URLSearchParams(location.search);
+  if (qs.get("lang") && I18N[qs.get("lang")]) setLang(qs.get("lang"));
+  if (qs.has("pdf")) setTimeout(()=>doPdf("all"), 400);
   else if (location.hash.length>1) openGame(location.hash.slice(1));
 }
 </script>
@@ -1171,6 +1370,7 @@ if (D) {
 # --------------------------------------------------------------------------------------
 def run_gui(start_in_tray=False):
     ensure_dependencies()
+    set_lang(load_settings().get("lang") or "")
     from PyQt6 import QtCore, QtGui, QtWidgets
     from PyQt6.QtCore import Qt
 
@@ -1206,6 +1406,7 @@ def run_gui(start_in_tray=False):
     QPushButton#primary:disabled { background:#5a2328; color:#bbb; }
     QPushButton#blue { background:#00a5c4; border:none; color:white; font-weight:700; }
     QPushButton#blue:hover { background:#00c3e3; }
+    QComboBox { background:#171b24; border:1px solid #2e3747; border-radius:8px; padding:6px 10px; }
     QLineEdit, QSpinBox { background:#0b0d12; border:1px solid #2e3747; border-radius:8px; padding:7px; }
     QPlainTextEdit { background:#0b0d12; border:1px solid #232a37; border-radius:10px; font-family:Consolas; font-size:9.5pt; }
     QProgressBar { background:#0b0d12; border:1px solid #232a37; border-radius:6px; height:10px; text-align:center; font-size:8pt; }
@@ -1240,19 +1441,13 @@ def run_gui(start_in_tray=False):
             self.last_sig = None
             self.pending_sig = None
             self.db = TitleDB()
-            self.setWindowTitle(f"{APP_NAME} v{APP_VERSION} – Κατάλογος Nintendo Switch")
+            self.setWindowTitle(f"{APP_NAME} v{APP_VERSION} – {tr('win_title')}")
             self.setWindowIcon(make_icon())
             self.resize(900, 760)
             self.setStyleSheet(STYLE)
             self.build()
             self.tray = QtWidgets.QSystemTrayIcon(make_icon(), self)
-            m = QtWidgets.QMenu()
-            m.addAction("Άνοιγμα", self.show_normal)
-            m.addAction("🔄 Scan τώρα", self.scan)
-            m.addAction("🌐 Άνοιγμα καταλόγου", self.open_site)
-            m.addSeparator()
-            m.addAction("Έξοδος", self.quit_app)
-            self.tray.setContextMenu(m)
+            self.tray_menu()
             self.tray.setToolTip(APP_NAME)
             self.tray.activated.connect(lambda r: self.show_normal() if r == QtWidgets.QSystemTrayIcon.ActivationReason.Trigger else None)
             self.tray.show()
@@ -1261,6 +1456,35 @@ def run_gui(start_in_tray=False):
             self.apply_watch()
             self.load_last_stats()
             QtCore.QTimer.singleShot(800, self.scan)
+
+        def tray_menu(self):
+            m = QtWidgets.QMenu(self)
+            m.addAction(tr("t_open"), self.show_normal)
+            m.addAction(tr("scan_now").replace("  ", " "), self.scan)
+            m.addAction(tr("open_cat").replace("  ", " "), self.open_site)
+            m.addSeparator()
+            m.addAction(tr("t_exit"), self.quit_app)
+            self.tray.setContextMenu(m)
+            self._tray_menu = m
+
+        def change_lang(self, idx):
+            code = ["el", "en"][idx]
+            if code == LANG:
+                return
+            self.s["lang"] = code
+            save_settings(self.s)
+            set_lang(code)
+            logtxt = self.logw.toPlainText()
+            busy = self.busy()
+            old = self.layout()
+            QtWidgets.QWidget().setLayout(old)      # αφαιρεί το παλιό layout / drops old layout
+            self.build()
+            self.logw.setPlainText(logtxt)
+            self.scan_btn.setEnabled(not busy)
+            self.setWindowTitle(f"{APP_NAME} v{APP_VERSION} – {tr('win_title')}")
+            self.tray_menu()
+            self.load_last_stats()
+            self.log(tr("lang_changed"))
 
         # ---------- UI
         def build(self):
@@ -1274,13 +1498,18 @@ def run_gui(start_in_tray=False):
             tv = QtWidgets.QVBoxLayout()
             t = QtWidgets.QLabel(APP_NAME)
             t.setObjectName("title")
-            st = QtWidgets.QLabel("Κατάλογος των Nintendo Switch backups σου · Base / Update / DLC")
+            st = QtWidgets.QLabel(tr("subtitle"))
             st.setObjectName("sub")
             tv.addWidget(t)
             tv.addWidget(st)
             hdr.addLayout(tv)
             hdr.addStretch()
-            ver = QtWidgets.QLabel(f"v{APP_VERSION}")
+            self.lang_cb = QtWidgets.QComboBox()
+            self.lang_cb.addItems(["ΕΛ  Ελληνικά", "EN  English"])
+            self.lang_cb.setCurrentIndex(0 if LANG == "el" else 1)
+            self.lang_cb.currentIndexChanged.connect(self.change_lang)
+            hdr.addWidget(self.lang_cb)
+            ver = QtWidgets.QLabel(f"  v{APP_VERSION}")
             ver.setObjectName("sub")
             hdr.addWidget(ver)
             L.addLayout(hdr)
@@ -1290,9 +1519,7 @@ def run_gui(start_in_tray=False):
             steps.setObjectName("card")
             sv = QtWidgets.QVBoxLayout(steps)
             sv.setContentsMargins(16, 12, 16, 12)
-            for s in ["① Διάλεξε τον φάκελο με τα παιχνίδια (π.χ. Z:\\).",
-                      "② Πάτα «Scan τώρα». Την πρώτη φορά κατεβαίνει η βάση τίτλων (λίγα λεπτά).",
-                      "③ Πάτα «Άνοιγμα καταλόγου». Με την αυτόματη παρακολούθηση, ό,τι νέο ρίχνεις μπαίνει μόνο του."]:
+            for s in [tr("step1"), tr("step2"), tr("step3")]:
                 l = QtWidgets.QLabel(s)
                 l.setObjectName("step")
                 sv.addWidget(l)
@@ -1303,14 +1530,14 @@ def run_gui(start_in_tray=False):
             fc.setObjectName("card")
             g = QtWidgets.QGridLayout(fc)
             g.setContentsMargins(16, 14, 16, 14)
-            g.addWidget(QtWidgets.QLabel("📁 Φάκελος παιχνιδιών:"), 0, 0)
+            g.addWidget(QtWidgets.QLabel(tr("folder")), 0, 0)
             self.root_ed = QtWidgets.QLineEdit(self.s["root"])
             self.root_ed.editingFinished.connect(self.root_changed)
             g.addWidget(self.root_ed, 0, 1)
-            b = QtWidgets.QPushButton("Αλλαγή…")
+            b = QtWidgets.QPushButton(tr("change"))
             b.clicked.connect(self.pick_root)
             g.addWidget(b, 0, 2)
-            g.addWidget(QtWidgets.QLabel("🌐 Ο κατάλογος γράφεται στο:"), 1, 0)
+            g.addWidget(QtWidgets.QLabel(tr("written_to")), 1, 0)
             self.out_lbl = QtWidgets.QLabel()
             self.out_lbl.setObjectName("sub")
             self.out_lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -1320,23 +1547,23 @@ def run_gui(start_in_tray=False):
 
             # κουμπιά
             bl = QtWidgets.QHBoxLayout()
-            self.scan_btn = QtWidgets.QPushButton("🔄  Scan τώρα")
+            self.scan_btn = QtWidgets.QPushButton(tr("scan_now"))
             self.scan_btn.setObjectName("primary")
             self.scan_btn.clicked.connect(self.scan)
             bl.addWidget(self.scan_btn)
-            ob = QtWidgets.QPushButton("🌐  Άνοιγμα καταλόγου")
+            ob = QtWidgets.QPushButton(tr("open_cat"))
             ob.setObjectName("blue")
             ob.clicked.connect(self.open_site)
             bl.addWidget(ob)
-            db = QtWidgets.QPushButton("⬇  Ενημέρωση βάσης τίτλων")
+            db = QtWidgets.QPushButton(tr("upd_db"))
             db.clicked.connect(self.update_db)
             bl.addWidget(db)
             pdf = QtWidgets.QPushButton("📄  PDF")
-            pdf.setToolTip("Αποθήκευση όλου του καταλόγου ως PDF (ανοίγει την εκτύπωση του browser)")
+            pdf.setToolTip(tr("pdf_tip"))
             pdf.clicked.connect(self.open_pdf)
             bl.addWidget(pdf)
             fo = QtWidgets.QPushButton("📂")
-            fo.setToolTip("Άνοιγμα φακέλου καταλόγου")
+            fo.setToolTip(tr("open_folder"))
             fo.clicked.connect(lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(out_dir_for(self.s))))
             bl.addWidget(fo)
             L.addLayout(bl)
@@ -1344,8 +1571,8 @@ def run_gui(start_in_tray=False):
             # στατιστικά
             sc = QtWidgets.QHBoxLayout()
             self.stat = {}
-            for key, lbl in [("games", "Παιχνίδια"), ("withUpd", "Με update"), ("outdated", "Παλιό update"),
-                             ("withDlc", "Με DLC"), ("problems", "Προβλήματα"), ("size", "Σύνολο")]:
+            for key, lbl in [("games", tr("s_games")), ("withUpd", tr("s_upd")), ("outdated", tr("s_old")),
+                             ("withDlc", tr("s_dlc")), ("problems", tr("s_prob")), ("size", tr("s_size"))]:
                 f = QtWidgets.QFrame()
                 f.setObjectName("card")
                 v = QtWidgets.QVBoxLayout(f)
@@ -1365,21 +1592,21 @@ def run_gui(start_in_tray=False):
             oc.setObjectName("card")
             og = QtWidgets.QGridLayout(oc)
             og.setContentsMargins(16, 12, 16, 12)
-            self.cb_watch = QtWidgets.QCheckBox("👁  Αυτόματη παρακολούθηση φακέλου – έλεγχος κάθε")
+            self.cb_watch = QtWidgets.QCheckBox(tr("watch"))
             self.cb_watch.setChecked(self.s["auto_watch"])
             self.cb_watch.toggled.connect(self.opts_changed)
             og.addWidget(self.cb_watch, 0, 0)
             self.sp_int = QtWidgets.QSpinBox()
             self.sp_int.setRange(15, 3600)
-            self.sp_int.setSuffix(" δευτ.")
+            self.sp_int.setSuffix(tr("sec"))
             self.sp_int.setValue(int(self.s["interval"]))
             self.sp_int.valueChanged.connect(self.opts_changed)
             og.addWidget(self.sp_int, 0, 1)
-            self.cb_start = QtWidgets.QCheckBox("🚀  Εκκίνηση με τα Windows (κρυφά στο tray)")
+            self.cb_start = QtWidgets.QCheckBox(tr("autostart"))
             self.cb_start.setChecked(self.s["start_with_windows"])
             self.cb_start.toggled.connect(self.opts_changed)
             og.addWidget(self.cb_start, 1, 0, 1, 2)
-            self.cb_tray = QtWidgets.QCheckBox("🗕  Το «Χ» κρύβει την εφαρμογή στο tray (συνεχίζει να παρακολουθεί)")
+            self.cb_tray = QtWidgets.QCheckBox(tr("to_tray"))
             self.cb_tray.setChecked(self.s["minimize_to_tray"])
             self.cb_tray.toggled.connect(self.opts_changed)
             og.addWidget(self.cb_tray, 2, 0, 1, 2)
@@ -1389,7 +1616,7 @@ def run_gui(start_in_tray=False):
             self.pb = QtWidgets.QProgressBar()
             self.pb.setRange(0, 100)
             self.pb.setValue(0)
-            self.pb_lbl = QtWidgets.QLabel("Έτοιμο")
+            self.pb_lbl = QtWidgets.QLabel(tr("ready"))
             self.pb_lbl.setObjectName("sub")
             L.addWidget(self.pb_lbl)
             L.addWidget(self.pb)
@@ -1397,7 +1624,7 @@ def run_gui(start_in_tray=False):
             self.logw.setReadOnly(True)
             L.addWidget(self.logw, 1)
             ft = QtWidgets.QLabel(f"{APP_NAME} v{APP_VERSION} · Developer: {APP_CREDIT} · {APP_TEAM} · "
-                                  f"Δεδομένα: titledb (blawar)")
+                                  f"{tr('data')}: titledb (blawar)")
             ft.setObjectName("sub")
             ft.setAlignment(Qt.AlignmentFlag.AlignCenter)
             L.addWidget(ft)
@@ -1407,22 +1634,22 @@ def run_gui(start_in_tray=False):
             self.logw.appendPlainText(time.strftime("[%H:%M:%S] ") + msg)
 
         def prog(self, label, a, b):
-            names = {"scan": "Σάρωση αρχείων", "covers": "Λήψη εξωφύλλων"}
+            names = {"scan": tr("p_scan"), "covers": tr("p_covers")}
             self.pb.setRange(0, 100 if b else 0)
             if b:
                 self.pb.setValue(int(a * 100 / b))
                 if label in names:
                     self.pb_lbl.setText(f"{names[label]}: {a}/{b}")
                 else:
-                    self.pb_lbl.setText(f"Λήψη {label}: {a / 1048576:.0f} / {b / 1048576:.0f} MB")
+                    self.pb_lbl.setText(f"{tr('p_dl')} {label}: {a / 1048576:.0f} / {b / 1048576:.0f} MB")
             else:
-                self.pb_lbl.setText(f"Λήψη {label}: {a / 1048576:.0f} MB")
+                self.pb_lbl.setText(f"{tr('p_dl')} {label}: {a / 1048576:.0f} MB")
 
         def update_out_lbl(self):
             self.out_lbl.setText(os.path.join(out_dir_for(self.s), "index.html"))
 
         def pick_root(self):
-            d = QtWidgets.QFileDialog.getExistingDirectory(self, "Φάκελος παιχνιδιών", self.s["root"])
+            d = QtWidgets.QFileDialog.getExistingDirectory(self, tr("folder").strip("📁 :"), self.s["root"])
             if d:
                 self.root_ed.setText(os.path.normpath(d))
                 self.root_changed()
@@ -1442,9 +1669,9 @@ def run_gui(start_in_tray=False):
                 try:
                     set_autostart(want)
                     self.s["start_with_windows"] = want
-                    self.log("✓ Εκκίνηση με τα Windows: " + ("ΝΑΙ" if want else "ΟΧΙ"))
+                    self.log(tr("autostart_set", v=tr("yes") if want else tr("no")))
                 except Exception as e:
-                    self.log(f"⚠ Αυτόματη εκκίνηση: {e}")
+                    self.log(tr("autostart_err", e=e))
             save_settings(self.s)
             self.apply_watch()
 
@@ -1495,17 +1722,17 @@ def run_gui(start_in_tray=False):
             self.pb.setRange(0, 100)
             self.pb.setValue(100 if not err else 0)
             if err:
-                self.pb_lbl.setText("Σφάλμα")
+                self.pb_lbl.setText(tr("error"))
                 self.log(f"❌ {err}")
                 return
             sig, (result, new_games) = r
             self.last_sig = sig
-            self.pb_lbl.setText(time.strftime("Τελευταίο scan: %H:%M:%S"))
+            self.pb_lbl.setText(tr("last_scan", t=time.strftime("%H:%M:%S")))
             self.set_stats(result["stats"])
             if new_games:
                 msg = ", ".join(new_games[:5]) + ("…" if len(new_games) > 5 else "")
-                self.log(f"🆕 Νέα/αλλαγμένα: {msg}")
-                self.tray.showMessage(APP_NAME, f"Ο κατάλογος ενημερώθηκε: {msg}",
+                self.log(tr("new_items", m=msg))
+                self.tray.showMessage(APP_NAME, tr("cat_updated", m=msg),
                                       QtWidgets.QSystemTrayIcon.MessageIcon.Information, 6000)
 
         def update_db(self):
@@ -1531,12 +1758,12 @@ def run_gui(start_in_tray=False):
                 return
             # περιμένουμε δύο ίδιους ελέγχους (το αρχείο να έχει τελειώσει την αντιγραφή)
             if sig == self.pending_sig:
-                self.log("👁 Εντοπίστηκαν αλλαγές στον φάκελο – αυτόματο scan")
+                self.log(tr("w_scan"))
                 self.pending_sig = None
                 self.scan()
             else:
                 if self.pending_sig is None:
-                    self.log("👁 Αλλαγές στον φάκελο… περιμένω να ολοκληρωθεί η αντιγραφή")
+                    self.log(tr("w_wait"))
                 self.pending_sig = sig
 
         def open_site(self):
@@ -1544,16 +1771,16 @@ def run_gui(start_in_tray=False):
             if os.path.exists(p):
                 QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(p))
             else:
-                self.log("Δεν υπάρχει ακόμα κατάλογος – πάτα «Scan τώρα».")
+                self.log(tr("no_cat"))
 
         def open_pdf(self):
             p = os.path.join(out_dir_for(self.s), "index.html")
             if not os.path.exists(p):
-                self.log("Δεν υπάρχει ακόμα κατάλογος – πάτα «Scan τώρα».")
+                self.log(tr("no_cat"))
                 return
             u = QtCore.QUrl.fromLocalFile(p)
             u.setQuery("pdf=1")
-            self.log("📄 Άνοιξε η εκτύπωση στον browser – διάλεξε «Αποθήκευση ως PDF».")
+            self.log(tr("pdf_open"))
             QtGui.QDesktopServices.openUrl(u)
 
         def show_normal(self):
@@ -1570,7 +1797,7 @@ def run_gui(start_in_tray=False):
             if self.s["minimize_to_tray"]:
                 e.ignore()
                 self.hide()
-                self.tray.showMessage(APP_NAME, "Συνεχίζω να παρακολουθώ τον φάκελο από το tray.",
+                self.tray.showMessage(APP_NAME, tr("still_tray"),
                                       QtWidgets.QSystemTrayIcon.MessageIcon.Information, 3000)
             else:
                 self.quit_app()
@@ -1579,7 +1806,7 @@ def run_gui(start_in_tray=False):
     app.setQuitOnLastWindowClosed(False)
     lock = QtCore.QLockFile(os.path.join(data_dir(), "app.lock"))
     if not lock.tryLock(100):
-        QtWidgets.QMessageBox.information(None, APP_NAME, f"Το {APP_NAME} τρέχει ήδη (δες το εικονίδιο στο tray).")
+        QtWidgets.QMessageBox.information(None, APP_NAME, tr("running", app=APP_NAME))
         return
     w = Main()
     if not start_in_tray:
@@ -1589,7 +1816,7 @@ def run_gui(start_in_tray=False):
 
 def set_autostart(enable):
     if os.name != "nt":
-        raise RuntimeError("Μόνο σε Windows")
+        raise RuntimeError(tr("win_only"))
     import winreg
     exe = sys.executable
     if exe.lower().endswith("python.exe"):
@@ -1616,7 +1843,10 @@ if __name__ == "__main__":
     if "--scan" in sys.argv:
         i = sys.argv.index("--scan")
         s = load_settings()
-        if len(sys.argv) > i + 1:
+        set_lang(s.get("lang") or "")
+        if "--lang" in sys.argv:
+            set_lang(sys.argv[sys.argv.index("--lang") + 1])
+        if len(sys.argv) > i + 1 and not sys.argv[i + 1].startswith("--"):
             s["root"] = sys.argv[i + 1]
         if "--out" in sys.argv:
             s["out_dir"] = sys.argv[sys.argv.index("--out") + 1]

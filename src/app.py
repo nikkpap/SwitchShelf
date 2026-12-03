@@ -8,7 +8,7 @@ Developer : Nikolaos K. Paridis (aka nikkpap)
 Team      : ALU DEV TEAM
 """
 APP_NAME = "SwitchShelf"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.1.0"
 APP_CREDIT = "Nikolaos K. Paridis (aka nikkpap)"
 APP_TEAM = "ALU DEV TEAM"
 
@@ -41,10 +41,10 @@ def ensure_dependencies():
     try:
         import tkinter as tk
         root = tk.Tk()
-        root.title(f"{APP_NAME} - Πρώτη εκκίνηση")
-        root.geometry("420x130")
+        root.title(f"{APP_NAME} - Πρώτη εκκίνηση / First run")
+        root.geometry("470x130")
         root.configure(bg="#14171f")
-        tk.Label(root, text="Εγκατάσταση απαραίτητων στοιχείων (PyQt6)…\nΠερίμενε λίγο, γίνεται μόνο την πρώτη φορά.",
+        tk.Label(root, text="Εγκατάσταση PyQt6… / Installing PyQt6…\nΠερίμενε λίγο – Please wait (only the first time)",
                  fg="white", bg="#14171f", font=("Segoe UI", 11)).pack(expand=True)
 
         def poll():
@@ -87,6 +87,7 @@ DEFAULT_SETTINGS = {
     "start_with_windows": False,
     "minimize_to_tray": True,
     "db_max_age_days": 7,
+    "lang": "",                   # "" = όπως το σύστημα / follow system, "el", "en"
 }
 
 
@@ -105,6 +106,101 @@ def save_settings(s):
     p = os.path.join(data_dir(), "settings.json")
     with open(p, "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=2)
+
+
+# --------------------------------------------------------------------------------------
+# 1b. Γλώσσες / Languages (el / en)
+# --------------------------------------------------------------------------------------
+STR = {
+ "el": {
+  "db_fail": "⚠ Δεν ήταν δυνατή η λήψη της βάσης τίτλων: {e}", "db_names_only": "  Η σάρωση θα γίνει μόνο με τα ονόματα αρχείων.",
+  "db_dl": "⬇ Λήψη βάσης τίτλων (titledb)… (μία φορά την εβδομάδα, ~180MB)", "db_reg": "  ✓ {reg}: +{n} τίτλοι",
+  "db_ok": "✓ Βάση τίτλων ενημερώθηκε ({n} τίτλοι)", "read_fail": "  ⚠ Ανάγνωση απέτυχε: {fn} ({e})",
+  "no_folder": "Ο φάκελος δεν βρέθηκε: {root}", "scanning": "🔎 Σάρωση {root} …",
+  "m_misplaced": "Είναι {a} αλλά βρίσκεται σε φάκελο {b}", "m_nobase": "Υπάρχει Update/DLC αλλά λείπει το Base παιχνίδι",
+  "m_dup_same": "Διπλό αρχείο – ίδιο με: {a}", "m_dup_diff": "Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {a}",
+  "m_oldupd": "Παλιό update #{a} (έχεις και το #{b}) – μπορεί να σβηστεί", "m_unknown": "Δεν αναγνωρίστηκε (δεν βρέθηκε Title ID ούτε όνομα στη βάση)",
+  "flag_nobase": "Λείπει το Base παιχνίδι",
+  "done": "✓ Ολοκληρώθηκε σε {t:.1f}s · {g} παιχνίδια · {u} με update · {d} με DLC · {p} προβλήματα",
+  "catalog_at": "🌐 Κατάλογος: {p}",
+  "win_title": "Κατάλογος Nintendo Switch", "subtitle": "Κατάλογος των Nintendo Switch backups σου · Base / Update / DLC",
+  "t_open": "Άνοιγμα", "t_exit": "Έξοδος",
+  "step1": "① Διάλεξε τον φάκελο με τα παιχνίδια (π.χ. Z:\\).",
+  "step2": "② Πάτα «Scan τώρα». Την πρώτη φορά κατεβαίνει η βάση τίτλων (λίγα λεπτά).",
+  "step3": "③ Πάτα «Άνοιγμα καταλόγου». Με την αυτόματη παρακολούθηση, ό,τι νέο ρίχνεις μπαίνει μόνο του.",
+  "folder": "📁 Φάκελος παιχνιδιών:", "change": "Αλλαγή…", "written_to": "🌐 Ο κατάλογος γράφεται στο:",
+  "scan_now": "🔄  Scan τώρα", "open_cat": "🌐  Άνοιγμα καταλόγου", "upd_db": "⬇  Ενημέρωση βάσης τίτλων",
+  "pdf_tip": "Αποθήκευση όλου του καταλόγου ως PDF (ανοίγει την εκτύπωση του browser)", "open_folder": "Άνοιγμα φακέλου καταλόγου",
+  "s_games": "Παιχνίδια", "s_upd": "Με update", "s_old": "Παλιό update", "s_dlc": "Με DLC", "s_prob": "Προβλήματα", "s_size": "Σύνολο",
+  "watch": "👁  Αυτόματη παρακολούθηση φακέλου – έλεγχος κάθε", "sec": " δευτ.",
+  "autostart": "🚀  Εκκίνηση με τα Windows (κρυφά στο tray)", "to_tray": "🗕  Το «Χ» κρύβει την εφαρμογή στο tray (συνεχίζει να παρακολουθεί)",
+  "ready": "Έτοιμο", "data": "Δεδομένα",
+  "p_scan": "Σάρωση αρχείων", "p_covers": "Λήψη εξωφύλλων", "p_dl": "Λήψη",
+  "autostart_set": "✓ Εκκίνηση με τα Windows: {v}", "yes": "ΝΑΙ", "no": "ΟΧΙ", "autostart_err": "⚠ Αυτόματη εκκίνηση: {e}",
+  "error": "Σφάλμα", "last_scan": "Τελευταίο scan: {t}", "new_items": "🆕 Νέα/αλλαγμένα: {m}", "cat_updated": "Ο κατάλογος ενημερώθηκε: {m}",
+  "w_scan": "👁 Εντοπίστηκαν αλλαγές στον φάκελο – αυτόματο scan", "w_wait": "👁 Αλλαγές στον φάκελο… περιμένω να ολοκληρωθεί η αντιγραφή",
+  "no_cat": "Δεν υπάρχει ακόμα κατάλογος – πάτα «Scan τώρα».", "pdf_open": "📄 Άνοιξε η εκτύπωση στον browser – διάλεξε «Αποθήκευση ως PDF».",
+  "still_tray": "Συνεχίζω να παρακολουθώ τον φάκελο από το tray.", "running": "Το {app} τρέχει ήδη (δες το εικονίδιο στο tray).",
+  "win_only": "Μόνο σε Windows", "lang_changed": "✓ Γλώσσα: Ελληνικά",
+ },
+ "en": {
+  "db_fail": "⚠ Could not download the title database: {e}", "db_names_only": "  Scanning will use file names only.",
+  "db_dl": "⬇ Downloading title database (titledb)… (once a week, ~180MB)", "db_reg": "  ✓ {reg}: +{n} titles",
+  "db_ok": "✓ Title database updated ({n} titles)", "read_fail": "  ⚠ Could not read: {fn} ({e})",
+  "no_folder": "Folder not found: {root}", "scanning": "🔎 Scanning {root} …",
+  "m_misplaced": "It is {a} but sits in a {b} folder", "m_nobase": "Update/DLC present but the Base game is missing",
+  "m_dup_same": "Duplicate file – same as: {a}", "m_dup_diff": "Same game/version twice (different size, please check) – also: {a}",
+  "m_oldupd": "Old update #{a} (you also have #{b}) – can be deleted", "m_unknown": "Not recognised (no Title ID and no name match in the database)",
+  "flag_nobase": "Base game missing",
+  "done": "✓ Done in {t:.1f}s · {g} games · {u} with update · {d} with DLC · {p} problems",
+  "catalog_at": "🌐 Catalog: {p}",
+  "win_title": "Nintendo Switch catalog", "subtitle": "A catalog of your Nintendo Switch backups · Base / Update / DLC",
+  "t_open": "Open", "t_exit": "Exit",
+  "step1": "① Choose the folder with your games (e.g. Z:\\).",
+  "step2": "② Press “Scan now”. The first time, the title database is downloaded (a few minutes).",
+  "step3": "③ Press “Open catalog”. With auto-watch on, anything new you drop in is added automatically.",
+  "folder": "📁 Games folder:", "change": "Change…", "written_to": "🌐 Catalog is written to:",
+  "scan_now": "🔄  Scan now", "open_cat": "🌐  Open catalog", "upd_db": "⬇  Update title database",
+  "pdf_tip": "Save the whole catalog as PDF (opens the browser's print dialog)", "open_folder": "Open catalog folder",
+  "s_games": "Games", "s_upd": "With update", "s_old": "Old update", "s_dlc": "With DLC", "s_prob": "Problems", "s_size": "Total",
+  "watch": "👁  Auto-watch folder – check every", "sec": " sec",
+  "autostart": "🚀  Start with Windows (hidden in tray)", "to_tray": "🗕  “X” hides the app to the tray (keeps watching)",
+  "ready": "Ready", "data": "Data",
+  "p_scan": "Scanning files", "p_covers": "Downloading covers", "p_dl": "Downloading",
+  "autostart_set": "✓ Start with Windows: {v}", "yes": "YES", "no": "NO", "autostart_err": "⚠ Autostart: {e}",
+  "error": "Error", "last_scan": "Last scan: {t}", "new_items": "🆕 New/changed: {m}", "cat_updated": "Catalog updated: {m}",
+  "w_scan": "👁 Folder changes detected – auto scan", "w_wait": "👁 Folder changing… waiting for the copy to finish",
+  "no_cat": "No catalog yet – press “Scan now”.", "pdf_open": "📄 Print dialog opened in the browser – choose “Save as PDF”.",
+  "still_tray": "Still watching the folder from the tray.", "running": "{app} is already running (see the tray icon).",
+  "win_only": "Windows only", "lang_changed": "✓ Language: English",
+ },
+}
+LANG = "en"
+
+
+def tr(key, **kw):
+    s = STR.get(LANG, STR["en"]).get(key) or STR["en"].get(key, key)
+    return s.format(**kw) if kw else s
+
+
+def system_lang():
+    try:
+        if os.name == "nt":
+            import ctypes
+            if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF == 0x08:   # LANG_GREEK
+                return "el"
+            return "en"
+        import locale
+        loc = locale.getlocale()[0] or os.environ.get("LANG", "")
+        return "el" if loc.lower().startswith("el") else "en"
+    except Exception:
+        return "en"
+
+
+def set_lang(code):
+    global LANG
+    LANG = code if code in STR else system_lang()
+
 
 
 def out_dir_for(settings):
@@ -306,13 +402,13 @@ class TitleDB:
             try:
                 self.download()
             except Exception as e:
-                self.log(f"⚠ Δεν ήταν δυνατή η λήψη της βάσης τίτλων: {e}")
+                self.log(tr("db_fail", e=e))
                 if age is None:
-                    self.log("  Η σάρωση θα γίνει μόνο με τα ονόματα αρχείων.")
+                    self.log(tr("db_names_only"))
         self.load()
 
     def download(self):
-        self.log("⬇ Λήψη βάσης τίτλων (titledb)… (μία φορά την εβδομάδα, ~180MB)")
+        self.log(tr("db_dl"))
         merged = {}
 
         def better(a, b):  # True αν το b είναι καλύτερο από το a
@@ -345,7 +441,7 @@ class TitleDB:
                     "languages": sorted(set(e.get("languages") or [])), "rating": e.get("ratingContent") or [],
                     "intro": e.get("intro"),
                 }
-            self.log(f"  ✓ {reg}: +{len(merged) - n_before} τίτλοι")
+            self.log(tr("db_reg", reg=reg, n=len(merged) - n_before))
             del d, raw
         vers = json.loads(http_get(TDB_URL + "versions.json", self.progress, "versions.json"))
         with open(self.idx_path + ".tmp", "w", encoding="utf-8") as f:
@@ -353,7 +449,7 @@ class TitleDB:
         os.replace(self.idx_path + ".tmp", self.idx_path)
         with open(self.ver_path, "w", encoding="utf-8") as f:
             json.dump(vers, f, separators=(",", ":"))
-        self.log(f"✓ Βάση τίτλων ενημερώθηκε ({len(merged)} τίτλοι)")
+        self.log(tr("db_ok", n=len(merged)))
 
     def load(self):
         try:
@@ -465,7 +561,7 @@ class Scanner:
                     info.update(tid=r[0], kind=r[1], ver=r[2], src=r[3])
                 cache[key] = dict(info)
             except Exception as e:
-                self.log(f"  ⚠ Ανάγνωση απέτυχε: {fn} ({e})")
+                self.log(tr("read_fail", fn=fn, e=e))
         if not info["tid"]:
             m = HEX16.search(fn)
             if m:
@@ -478,10 +574,10 @@ class Scanner:
     def run(self):
         root = self.s["root"]
         if not root or not os.path.isdir(root):
-            raise RuntimeError(f"Ο φάκελος δεν βρέθηκε: {root}")
+            raise RuntimeError(tr("no_folder", root=root))
         t0 = time.time()
         self.db.ensure(self.s.get("db_max_age_days", 7))
-        self.log(f"🔎 Σάρωση {root} …")
+        self.log(tr("scanning", root=root))
         files = list_files(root)
         cache = self._load(self.cache_path)
         self._used = set()
@@ -534,8 +630,8 @@ class Scanner:
                 g["dlc"].setdefault(info["tid"] or ("?" + fn), []).append(f)
             if hint and hint != kind:
                 lbl = {"base": "BASE", "upd": "UPDATE", "dlc": "DLC"}
-                problems.append({"kind": "misplaced", "game": bt, "path": rel,
-                                 "msg": f"Είναι {lbl[kind]} αλλά βρίσκεται σε φάκελο {lbl[hint]}"})
+                problems.append({"kind": "misplaced", "game": bt, "path": rel, "code": "misplaced", "args": [kind, hint],
+                                 "msg": tr("m_misplaced", a=lbl[kind], b=lbl[hint])})
 
         self._save(self.cache_path, {k: v for k, v in cache.items() if k in self._used})
 
@@ -573,9 +669,9 @@ class Scanner:
             all_files = g["base"] + g["upd"] + [x for v in g["dlc"].values() for x in v]
             flags = []
             if not g["base"]:
-                flags.append("Λείπει το Base παιχνίδι")
-                problems.append({"kind": "nobase", "game": bt, "path": all_files[0]["path"],
-                                 "msg": "Υπάρχει Update/DLC αλλά λείπει το Base παιχνίδι"})
+                flags.append(tr("flag_nobase"))
+                problems.append({"kind": "nobase", "game": bt, "path": all_files[0]["path"], "code": "nobase", "args": [],
+                                 "msg": tr("m_nobase")})
             # διπλά
             seen = {}
             for f in all_files:
@@ -585,15 +681,16 @@ class Scanner:
                 if len(fl) > 1 and tid:
                     for f in fl[1:]:
                         same = f["size"] == fl[0]["size"]
-                        msg = (f"Διπλό αρχείο – ίδιο με: {fl[0]['path']}" if same else
-                               f"Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {fl[0]['path']}")
-                        problems.append({"kind": "duplicate", "game": bt, "path": f["path"], "msg": msg})
+                        code = "dup_same" if same else "dup_diff"
+                        problems.append({"kind": "duplicate", "game": bt, "path": f["path"], "code": code,
+                                         "args": [fl[0]["path"]], "msg": tr("m_" + code, a=fl[0]["path"])})
             # παλιά updates
             if len(g["upd"]) > 1:
                 for f in g["upd"]:
                     if (f["ver"] or 0) < (upd_ver or 0):
-                        problems.append({"kind": "oldupd", "game": bt, "path": f["path"],
-                                         "msg": f"Παλιό update #{vnum(f['ver'])} (έχεις και το #{vnum(upd_ver)}) – μπορεί να σβηστεί"})
+                        problems.append({"kind": "oldupd", "game": bt, "path": f["path"], "code": "oldupd",
+                                         "args": [vnum(f["ver"]), vnum(upd_ver)],
+                                         "msg": tr("m_oldupd", a=vnum(f["ver"]), b=vnum(upd_ver))})
             out_games.append({
                 "id": bt, "name": name, "publisher": meta.get("publisher"), "developer": meta.get("developer"),
                 "release": meta.get("releaseDate"), "cats": meta.get("category") or [], "players": meta.get("numberOfPlayers"),
@@ -607,8 +704,8 @@ class Scanner:
                 "flags": flags,
             })
         for u in unknown:
-            problems.append({"kind": "unknown", "game": None, "path": u["path"],
-                             "msg": "Δεν αναγνωρίστηκε (δεν βρέθηκε Title ID ούτε όνομα στη βάση)"})
+            problems.append({"kind": "unknown", "game": None, "path": u["path"], "code": "unknown", "args": [],
+                             "msg": tr("m_unknown")})
         out_games.sort(key=lambda g: g["name"].lower())
         for g in out_games:
             g["problems"] = sum(1 for p in problems if p["game"] == g["id"])
@@ -626,12 +723,11 @@ class Scanner:
             "problems": len(problems), "unknown": len(unknown),
             "size": sum(g["size"] for g in out_games) + sum(u["size"] for u in unknown),
         }
-        result = {"app": APP_NAME, "version": APP_VERSION, "credit": APP_CREDIT, "team": APP_TEAM,
+        result = {"app": APP_NAME, "version": APP_VERSION, "credit": APP_CREDIT, "team": APP_TEAM, "lang": LANG,
                   "generated": int(time.time()), "root": root, "stats": stats,
                   "games": out_games, "problems": problems, "unknown": unknown, "newFiles": sorted(new_rel)}
         self.write_site(result)
-        self.log(f"✓ Ολοκληρώθηκε σε {time.time() - t0:.1f}s · {stats['games']} παιχνίδια · "
-                 f"{stats['withUpd']} με update · {stats['withDlc']} με DLC · {stats['problems']} προβλήματα")
+        self.log(tr("done", t=time.time() - t0, g=stats["games"], u=stats["withUpd"], d=stats["withDlc"], p=stats["problems"]))
         return result, new_games
 
     # ---- εξαγωγή site
@@ -662,7 +758,7 @@ class Scanner:
         with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
             f.write(HTML_TEMPLATE.replace("{{APP}}", APP_NAME).replace("{{VER}}", APP_VERSION)
                     .replace("{{CREDIT}}", APP_CREDIT).replace("{{TEAM}}", APP_TEAM))
-        self.log(f"🌐 Κατάλογος: {os.path.join(out, 'index.html')}")
+        self.log(tr("catalog_at", p=os.path.join(out, "index.html")))
 
 
 HTML_TEMPLATE = r"""@@HTML@@"""
@@ -673,6 +769,7 @@ HTML_TEMPLATE = r"""@@HTML@@"""
 # --------------------------------------------------------------------------------------
 def run_gui(start_in_tray=False):
     ensure_dependencies()
+    set_lang(load_settings().get("lang") or "")
     from PyQt6 import QtCore, QtGui, QtWidgets
     from PyQt6.QtCore import Qt
 
@@ -708,6 +805,7 @@ def run_gui(start_in_tray=False):
     QPushButton#primary:disabled { background:#5a2328; color:#bbb; }
     QPushButton#blue { background:#00a5c4; border:none; color:white; font-weight:700; }
     QPushButton#blue:hover { background:#00c3e3; }
+    QComboBox { background:#171b24; border:1px solid #2e3747; border-radius:8px; padding:6px 10px; }
     QLineEdit, QSpinBox { background:#0b0d12; border:1px solid #2e3747; border-radius:8px; padding:7px; }
     QPlainTextEdit { background:#0b0d12; border:1px solid #232a37; border-radius:10px; font-family:Consolas; font-size:9.5pt; }
     QProgressBar { background:#0b0d12; border:1px solid #232a37; border-radius:6px; height:10px; text-align:center; font-size:8pt; }
@@ -742,19 +840,13 @@ def run_gui(start_in_tray=False):
             self.last_sig = None
             self.pending_sig = None
             self.db = TitleDB()
-            self.setWindowTitle(f"{APP_NAME} v{APP_VERSION} – Κατάλογος Nintendo Switch")
+            self.setWindowTitle(f"{APP_NAME} v{APP_VERSION} – {tr('win_title')}")
             self.setWindowIcon(make_icon())
             self.resize(900, 760)
             self.setStyleSheet(STYLE)
             self.build()
             self.tray = QtWidgets.QSystemTrayIcon(make_icon(), self)
-            m = QtWidgets.QMenu()
-            m.addAction("Άνοιγμα", self.show_normal)
-            m.addAction("🔄 Scan τώρα", self.scan)
-            m.addAction("🌐 Άνοιγμα καταλόγου", self.open_site)
-            m.addSeparator()
-            m.addAction("Έξοδος", self.quit_app)
-            self.tray.setContextMenu(m)
+            self.tray_menu()
             self.tray.setToolTip(APP_NAME)
             self.tray.activated.connect(lambda r: self.show_normal() if r == QtWidgets.QSystemTrayIcon.ActivationReason.Trigger else None)
             self.tray.show()
@@ -763,6 +855,35 @@ def run_gui(start_in_tray=False):
             self.apply_watch()
             self.load_last_stats()
             QtCore.QTimer.singleShot(800, self.scan)
+
+        def tray_menu(self):
+            m = QtWidgets.QMenu(self)
+            m.addAction(tr("t_open"), self.show_normal)
+            m.addAction(tr("scan_now").replace("  ", " "), self.scan)
+            m.addAction(tr("open_cat").replace("  ", " "), self.open_site)
+            m.addSeparator()
+            m.addAction(tr("t_exit"), self.quit_app)
+            self.tray.setContextMenu(m)
+            self._tray_menu = m
+
+        def change_lang(self, idx):
+            code = ["el", "en"][idx]
+            if code == LANG:
+                return
+            self.s["lang"] = code
+            save_settings(self.s)
+            set_lang(code)
+            logtxt = self.logw.toPlainText()
+            busy = self.busy()
+            old = self.layout()
+            QtWidgets.QWidget().setLayout(old)      # αφαιρεί το παλιό layout / drops old layout
+            self.build()
+            self.logw.setPlainText(logtxt)
+            self.scan_btn.setEnabled(not busy)
+            self.setWindowTitle(f"{APP_NAME} v{APP_VERSION} – {tr('win_title')}")
+            self.tray_menu()
+            self.load_last_stats()
+            self.log(tr("lang_changed"))
 
         # ---------- UI
         def build(self):
@@ -776,13 +897,18 @@ def run_gui(start_in_tray=False):
             tv = QtWidgets.QVBoxLayout()
             t = QtWidgets.QLabel(APP_NAME)
             t.setObjectName("title")
-            st = QtWidgets.QLabel("Κατάλογος των Nintendo Switch backups σου · Base / Update / DLC")
+            st = QtWidgets.QLabel(tr("subtitle"))
             st.setObjectName("sub")
             tv.addWidget(t)
             tv.addWidget(st)
             hdr.addLayout(tv)
             hdr.addStretch()
-            ver = QtWidgets.QLabel(f"v{APP_VERSION}")
+            self.lang_cb = QtWidgets.QComboBox()
+            self.lang_cb.addItems(["ΕΛ  Ελληνικά", "EN  English"])
+            self.lang_cb.setCurrentIndex(0 if LANG == "el" else 1)
+            self.lang_cb.currentIndexChanged.connect(self.change_lang)
+            hdr.addWidget(self.lang_cb)
+            ver = QtWidgets.QLabel(f"  v{APP_VERSION}")
             ver.setObjectName("sub")
             hdr.addWidget(ver)
             L.addLayout(hdr)
@@ -792,9 +918,7 @@ def run_gui(start_in_tray=False):
             steps.setObjectName("card")
             sv = QtWidgets.QVBoxLayout(steps)
             sv.setContentsMargins(16, 12, 16, 12)
-            for s in ["① Διάλεξε τον φάκελο με τα παιχνίδια (π.χ. Z:\\).",
-                      "② Πάτα «Scan τώρα». Την πρώτη φορά κατεβαίνει η βάση τίτλων (λίγα λεπτά).",
-                      "③ Πάτα «Άνοιγμα καταλόγου». Με την αυτόματη παρακολούθηση, ό,τι νέο ρίχνεις μπαίνει μόνο του."]:
+            for s in [tr("step1"), tr("step2"), tr("step3")]:
                 l = QtWidgets.QLabel(s)
                 l.setObjectName("step")
                 sv.addWidget(l)
@@ -805,14 +929,14 @@ def run_gui(start_in_tray=False):
             fc.setObjectName("card")
             g = QtWidgets.QGridLayout(fc)
             g.setContentsMargins(16, 14, 16, 14)
-            g.addWidget(QtWidgets.QLabel("📁 Φάκελος παιχνιδιών:"), 0, 0)
+            g.addWidget(QtWidgets.QLabel(tr("folder")), 0, 0)
             self.root_ed = QtWidgets.QLineEdit(self.s["root"])
             self.root_ed.editingFinished.connect(self.root_changed)
             g.addWidget(self.root_ed, 0, 1)
-            b = QtWidgets.QPushButton("Αλλαγή…")
+            b = QtWidgets.QPushButton(tr("change"))
             b.clicked.connect(self.pick_root)
             g.addWidget(b, 0, 2)
-            g.addWidget(QtWidgets.QLabel("🌐 Ο κατάλογος γράφεται στο:"), 1, 0)
+            g.addWidget(QtWidgets.QLabel(tr("written_to")), 1, 0)
             self.out_lbl = QtWidgets.QLabel()
             self.out_lbl.setObjectName("sub")
             self.out_lbl.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -822,23 +946,23 @@ def run_gui(start_in_tray=False):
 
             # κουμπιά
             bl = QtWidgets.QHBoxLayout()
-            self.scan_btn = QtWidgets.QPushButton("🔄  Scan τώρα")
+            self.scan_btn = QtWidgets.QPushButton(tr("scan_now"))
             self.scan_btn.setObjectName("primary")
             self.scan_btn.clicked.connect(self.scan)
             bl.addWidget(self.scan_btn)
-            ob = QtWidgets.QPushButton("🌐  Άνοιγμα καταλόγου")
+            ob = QtWidgets.QPushButton(tr("open_cat"))
             ob.setObjectName("blue")
             ob.clicked.connect(self.open_site)
             bl.addWidget(ob)
-            db = QtWidgets.QPushButton("⬇  Ενημέρωση βάσης τίτλων")
+            db = QtWidgets.QPushButton(tr("upd_db"))
             db.clicked.connect(self.update_db)
             bl.addWidget(db)
             pdf = QtWidgets.QPushButton("📄  PDF")
-            pdf.setToolTip("Αποθήκευση όλου του καταλόγου ως PDF (ανοίγει την εκτύπωση του browser)")
+            pdf.setToolTip(tr("pdf_tip"))
             pdf.clicked.connect(self.open_pdf)
             bl.addWidget(pdf)
             fo = QtWidgets.QPushButton("📂")
-            fo.setToolTip("Άνοιγμα φακέλου καταλόγου")
+            fo.setToolTip(tr("open_folder"))
             fo.clicked.connect(lambda: QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(out_dir_for(self.s))))
             bl.addWidget(fo)
             L.addLayout(bl)
@@ -846,8 +970,8 @@ def run_gui(start_in_tray=False):
             # στατιστικά
             sc = QtWidgets.QHBoxLayout()
             self.stat = {}
-            for key, lbl in [("games", "Παιχνίδια"), ("withUpd", "Με update"), ("outdated", "Παλιό update"),
-                             ("withDlc", "Με DLC"), ("problems", "Προβλήματα"), ("size", "Σύνολο")]:
+            for key, lbl in [("games", tr("s_games")), ("withUpd", tr("s_upd")), ("outdated", tr("s_old")),
+                             ("withDlc", tr("s_dlc")), ("problems", tr("s_prob")), ("size", tr("s_size"))]:
                 f = QtWidgets.QFrame()
                 f.setObjectName("card")
                 v = QtWidgets.QVBoxLayout(f)
@@ -867,21 +991,21 @@ def run_gui(start_in_tray=False):
             oc.setObjectName("card")
             og = QtWidgets.QGridLayout(oc)
             og.setContentsMargins(16, 12, 16, 12)
-            self.cb_watch = QtWidgets.QCheckBox("👁  Αυτόματη παρακολούθηση φακέλου – έλεγχος κάθε")
+            self.cb_watch = QtWidgets.QCheckBox(tr("watch"))
             self.cb_watch.setChecked(self.s["auto_watch"])
             self.cb_watch.toggled.connect(self.opts_changed)
             og.addWidget(self.cb_watch, 0, 0)
             self.sp_int = QtWidgets.QSpinBox()
             self.sp_int.setRange(15, 3600)
-            self.sp_int.setSuffix(" δευτ.")
+            self.sp_int.setSuffix(tr("sec"))
             self.sp_int.setValue(int(self.s["interval"]))
             self.sp_int.valueChanged.connect(self.opts_changed)
             og.addWidget(self.sp_int, 0, 1)
-            self.cb_start = QtWidgets.QCheckBox("🚀  Εκκίνηση με τα Windows (κρυφά στο tray)")
+            self.cb_start = QtWidgets.QCheckBox(tr("autostart"))
             self.cb_start.setChecked(self.s["start_with_windows"])
             self.cb_start.toggled.connect(self.opts_changed)
             og.addWidget(self.cb_start, 1, 0, 1, 2)
-            self.cb_tray = QtWidgets.QCheckBox("🗕  Το «Χ» κρύβει την εφαρμογή στο tray (συνεχίζει να παρακολουθεί)")
+            self.cb_tray = QtWidgets.QCheckBox(tr("to_tray"))
             self.cb_tray.setChecked(self.s["minimize_to_tray"])
             self.cb_tray.toggled.connect(self.opts_changed)
             og.addWidget(self.cb_tray, 2, 0, 1, 2)
@@ -891,7 +1015,7 @@ def run_gui(start_in_tray=False):
             self.pb = QtWidgets.QProgressBar()
             self.pb.setRange(0, 100)
             self.pb.setValue(0)
-            self.pb_lbl = QtWidgets.QLabel("Έτοιμο")
+            self.pb_lbl = QtWidgets.QLabel(tr("ready"))
             self.pb_lbl.setObjectName("sub")
             L.addWidget(self.pb_lbl)
             L.addWidget(self.pb)
@@ -899,7 +1023,7 @@ def run_gui(start_in_tray=False):
             self.logw.setReadOnly(True)
             L.addWidget(self.logw, 1)
             ft = QtWidgets.QLabel(f"{APP_NAME} v{APP_VERSION} · Developer: {APP_CREDIT} · {APP_TEAM} · "
-                                  f"Δεδομένα: titledb (blawar)")
+                                  f"{tr('data')}: titledb (blawar)")
             ft.setObjectName("sub")
             ft.setAlignment(Qt.AlignmentFlag.AlignCenter)
             L.addWidget(ft)
@@ -909,22 +1033,22 @@ def run_gui(start_in_tray=False):
             self.logw.appendPlainText(time.strftime("[%H:%M:%S] ") + msg)
 
         def prog(self, label, a, b):
-            names = {"scan": "Σάρωση αρχείων", "covers": "Λήψη εξωφύλλων"}
+            names = {"scan": tr("p_scan"), "covers": tr("p_covers")}
             self.pb.setRange(0, 100 if b else 0)
             if b:
                 self.pb.setValue(int(a * 100 / b))
                 if label in names:
                     self.pb_lbl.setText(f"{names[label]}: {a}/{b}")
                 else:
-                    self.pb_lbl.setText(f"Λήψη {label}: {a / 1048576:.0f} / {b / 1048576:.0f} MB")
+                    self.pb_lbl.setText(f"{tr('p_dl')} {label}: {a / 1048576:.0f} / {b / 1048576:.0f} MB")
             else:
-                self.pb_lbl.setText(f"Λήψη {label}: {a / 1048576:.0f} MB")
+                self.pb_lbl.setText(f"{tr('p_dl')} {label}: {a / 1048576:.0f} MB")
 
         def update_out_lbl(self):
             self.out_lbl.setText(os.path.join(out_dir_for(self.s), "index.html"))
 
         def pick_root(self):
-            d = QtWidgets.QFileDialog.getExistingDirectory(self, "Φάκελος παιχνιδιών", self.s["root"])
+            d = QtWidgets.QFileDialog.getExistingDirectory(self, tr("folder").strip("📁 :"), self.s["root"])
             if d:
                 self.root_ed.setText(os.path.normpath(d))
                 self.root_changed()
@@ -944,9 +1068,9 @@ def run_gui(start_in_tray=False):
                 try:
                     set_autostart(want)
                     self.s["start_with_windows"] = want
-                    self.log("✓ Εκκίνηση με τα Windows: " + ("ΝΑΙ" if want else "ΟΧΙ"))
+                    self.log(tr("autostart_set", v=tr("yes") if want else tr("no")))
                 except Exception as e:
-                    self.log(f"⚠ Αυτόματη εκκίνηση: {e}")
+                    self.log(tr("autostart_err", e=e))
             save_settings(self.s)
             self.apply_watch()
 
@@ -997,17 +1121,17 @@ def run_gui(start_in_tray=False):
             self.pb.setRange(0, 100)
             self.pb.setValue(100 if not err else 0)
             if err:
-                self.pb_lbl.setText("Σφάλμα")
+                self.pb_lbl.setText(tr("error"))
                 self.log(f"❌ {err}")
                 return
             sig, (result, new_games) = r
             self.last_sig = sig
-            self.pb_lbl.setText(time.strftime("Τελευταίο scan: %H:%M:%S"))
+            self.pb_lbl.setText(tr("last_scan", t=time.strftime("%H:%M:%S")))
             self.set_stats(result["stats"])
             if new_games:
                 msg = ", ".join(new_games[:5]) + ("…" if len(new_games) > 5 else "")
-                self.log(f"🆕 Νέα/αλλαγμένα: {msg}")
-                self.tray.showMessage(APP_NAME, f"Ο κατάλογος ενημερώθηκε: {msg}",
+                self.log(tr("new_items", m=msg))
+                self.tray.showMessage(APP_NAME, tr("cat_updated", m=msg),
                                       QtWidgets.QSystemTrayIcon.MessageIcon.Information, 6000)
 
         def update_db(self):
@@ -1033,12 +1157,12 @@ def run_gui(start_in_tray=False):
                 return
             # περιμένουμε δύο ίδιους ελέγχους (το αρχείο να έχει τελειώσει την αντιγραφή)
             if sig == self.pending_sig:
-                self.log("👁 Εντοπίστηκαν αλλαγές στον φάκελο – αυτόματο scan")
+                self.log(tr("w_scan"))
                 self.pending_sig = None
                 self.scan()
             else:
                 if self.pending_sig is None:
-                    self.log("👁 Αλλαγές στον φάκελο… περιμένω να ολοκληρωθεί η αντιγραφή")
+                    self.log(tr("w_wait"))
                 self.pending_sig = sig
 
         def open_site(self):
@@ -1046,16 +1170,16 @@ def run_gui(start_in_tray=False):
             if os.path.exists(p):
                 QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(p))
             else:
-                self.log("Δεν υπάρχει ακόμα κατάλογος – πάτα «Scan τώρα».")
+                self.log(tr("no_cat"))
 
         def open_pdf(self):
             p = os.path.join(out_dir_for(self.s), "index.html")
             if not os.path.exists(p):
-                self.log("Δεν υπάρχει ακόμα κατάλογος – πάτα «Scan τώρα».")
+                self.log(tr("no_cat"))
                 return
             u = QtCore.QUrl.fromLocalFile(p)
             u.setQuery("pdf=1")
-            self.log("📄 Άνοιξε η εκτύπωση στον browser – διάλεξε «Αποθήκευση ως PDF».")
+            self.log(tr("pdf_open"))
             QtGui.QDesktopServices.openUrl(u)
 
         def show_normal(self):
@@ -1072,7 +1196,7 @@ def run_gui(start_in_tray=False):
             if self.s["minimize_to_tray"]:
                 e.ignore()
                 self.hide()
-                self.tray.showMessage(APP_NAME, "Συνεχίζω να παρακολουθώ τον φάκελο από το tray.",
+                self.tray.showMessage(APP_NAME, tr("still_tray"),
                                       QtWidgets.QSystemTrayIcon.MessageIcon.Information, 3000)
             else:
                 self.quit_app()
@@ -1081,7 +1205,7 @@ def run_gui(start_in_tray=False):
     app.setQuitOnLastWindowClosed(False)
     lock = QtCore.QLockFile(os.path.join(data_dir(), "app.lock"))
     if not lock.tryLock(100):
-        QtWidgets.QMessageBox.information(None, APP_NAME, f"Το {APP_NAME} τρέχει ήδη (δες το εικονίδιο στο tray).")
+        QtWidgets.QMessageBox.information(None, APP_NAME, tr("running", app=APP_NAME))
         return
     w = Main()
     if not start_in_tray:
@@ -1091,7 +1215,7 @@ def run_gui(start_in_tray=False):
 
 def set_autostart(enable):
     if os.name != "nt":
-        raise RuntimeError("Μόνο σε Windows")
+        raise RuntimeError(tr("win_only"))
     import winreg
     exe = sys.executable
     if exe.lower().endswith("python.exe"):
@@ -1118,7 +1242,10 @@ if __name__ == "__main__":
     if "--scan" in sys.argv:
         i = sys.argv.index("--scan")
         s = load_settings()
-        if len(sys.argv) > i + 1:
+        set_lang(s.get("lang") or "")
+        if "--lang" in sys.argv:
+            set_lang(sys.argv[sys.argv.index("--lang") + 1])
+        if len(sys.argv) > i + 1 and not sys.argv[i + 1].startswith("--"):
             s["root"] = sys.argv[i + 1]
         if "--out" in sys.argv:
             s["out_dir"] = sys.argv[sys.argv.index("--out") + 1]
