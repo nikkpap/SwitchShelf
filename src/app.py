@@ -8,7 +8,7 @@ Developer : Nikolaos K. Paridis (aka nikkpap)
 Team      : ALU DEV TEAM
 """
 APP_NAME = "SwitchShelf"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 APP_CREDIT = "Nikolaos K. Paridis (aka nikkpap)"
 APP_TEAM = "ALU DEV TEAM"
 
@@ -115,7 +115,8 @@ STR = {
  "el": {
   "db_fail": "⚠ Δεν ήταν δυνατή η λήψη της βάσης τίτλων: {e}", "db_names_only": "  Η σάρωση θα γίνει μόνο με τα ονόματα αρχείων.",
   "db_dl": "⬇ Λήψη βάσης τίτλων (titledb)… (μία φορά την εβδομάδα, ~180MB)", "db_reg": "  ✓ {reg}: +{n} τίτλοι",
-  "db_ok": "✓ Βάση τίτλων ενημερώθηκε ({n} τίτλοι)", "read_fail": "  ⚠ Ανάγνωση απέτυχε: {fn} ({e})",
+  "db_ok": "✓ Βάση τίτλων ενημερώθηκε ({n} τίτλοι)",
+  "ver_dl": "⬆ Έλεγχος για νέα updates (ημερήσιος)…", "ver_ok": "✓ Η λίστα updates ενημερώθηκε", "read_fail": "  ⚠ Ανάγνωση απέτυχε: {fn} ({e})",
   "no_folder": "Ο φάκελος δεν βρέθηκε: {root}", "scanning": "🔎 Σάρωση {root} …",
   "m_misplaced": "Είναι {a} αλλά βρίσκεται σε φάκελο {b}", "m_nobase": "Υπάρχει Update/DLC αλλά λείπει το Base παιχνίδι",
   "m_dup_same": "Διπλό αρχείο – ίδιο με: {a}", "m_dup_diff": "Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {a}",
@@ -146,7 +147,8 @@ STR = {
  "en": {
   "db_fail": "⚠ Could not download the title database: {e}", "db_names_only": "  Scanning will use file names only.",
   "db_dl": "⬇ Downloading title database (titledb)… (once a week, ~180MB)", "db_reg": "  ✓ {reg}: +{n} titles",
-  "db_ok": "✓ Title database updated ({n} titles)", "read_fail": "  ⚠ Could not read: {fn} ({e})",
+  "db_ok": "✓ Title database updated ({n} titles)",
+  "ver_dl": "⬆ Checking for new updates (daily)…", "ver_ok": "✓ Update list refreshed", "read_fail": "  ⚠ Could not read: {fn} ({e})",
   "no_folder": "Folder not found: {root}", "scanning": "🔎 Scanning {root} …",
   "m_misplaced": "It is {a} but sits in a {b} folder", "m_nobase": "Update/DLC present but the Base game is missing",
   "m_dup_same": "Duplicate file – same as: {a}", "m_dup_diff": "Same game/version twice (different size, please check) – also: {a}",
@@ -405,7 +407,31 @@ class TitleDB:
                 self.log(tr("db_fail", e=e))
                 if age is None:
                     self.log(tr("db_names_only"))
+        else:
+            self.refresh_versions()
         self.load()
+
+    def versions_age_days(self):
+        try:
+            return (time.time() - os.path.getmtime(self.ver_path)) / 86400
+        except OSError:
+            return None
+
+    def refresh_versions(self, max_age_days=1):
+        """Η λίστα εκδόσεων (updates) είναι μικρή (~2MB): ελέγχεται κάθε μέρα.
+        The versions list is small (~2MB): checked daily for new updates."""
+        age = self.versions_age_days()
+        if age is not None and age < max_age_days:
+            return
+        try:
+            self.log(tr("ver_dl"))
+            vers = json.loads(http_get(TDB_URL + "versions.json", self.progress, "versions.json"))
+            with open(self.ver_path + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(vers, f, separators=(",", ":"))
+            os.replace(self.ver_path + ".tmp", self.ver_path)
+            self.log(tr("ver_ok"))
+        except Exception as e:
+            self.log(tr("db_fail", e=e))
 
     def download(self):
         self.log(tr("db_dl"))
@@ -725,6 +751,7 @@ class Scanner:
         }
         result = {"app": APP_NAME, "version": APP_VERSION, "credit": APP_CREDIT, "team": APP_TEAM, "lang": LANG,
                   "generated": int(time.time()), "root": root, "stats": stats,
+                  "dbDate": int(os.path.getmtime(self.db.ver_path)) if os.path.exists(self.db.ver_path) else None,
                   "games": out_games, "problems": problems, "unknown": unknown, "newFiles": sorted(new_rel)}
         self.write_site(result)
         self.log(tr("done", t=time.time() - t0, g=stats["games"], u=stats["withUpd"], d=stats["withDlc"], p=stats["problems"]))

@@ -8,7 +8,7 @@ Developer : Nikolaos K. Paridis (aka nikkpap)
 Team      : ALU DEV TEAM
 """
 APP_NAME = "SwitchShelf"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 APP_CREDIT = "Nikolaos K. Paridis (aka nikkpap)"
 APP_TEAM = "ALU DEV TEAM"
 
@@ -115,7 +115,8 @@ STR = {
  "el": {
   "db_fail": "⚠ Δεν ήταν δυνατή η λήψη της βάσης τίτλων: {e}", "db_names_only": "  Η σάρωση θα γίνει μόνο με τα ονόματα αρχείων.",
   "db_dl": "⬇ Λήψη βάσης τίτλων (titledb)… (μία φορά την εβδομάδα, ~180MB)", "db_reg": "  ✓ {reg}: +{n} τίτλοι",
-  "db_ok": "✓ Βάση τίτλων ενημερώθηκε ({n} τίτλοι)", "read_fail": "  ⚠ Ανάγνωση απέτυχε: {fn} ({e})",
+  "db_ok": "✓ Βάση τίτλων ενημερώθηκε ({n} τίτλοι)",
+  "ver_dl": "⬆ Έλεγχος για νέα updates (ημερήσιος)…", "ver_ok": "✓ Η λίστα updates ενημερώθηκε", "read_fail": "  ⚠ Ανάγνωση απέτυχε: {fn} ({e})",
   "no_folder": "Ο φάκελος δεν βρέθηκε: {root}", "scanning": "🔎 Σάρωση {root} …",
   "m_misplaced": "Είναι {a} αλλά βρίσκεται σε φάκελο {b}", "m_nobase": "Υπάρχει Update/DLC αλλά λείπει το Base παιχνίδι",
   "m_dup_same": "Διπλό αρχείο – ίδιο με: {a}", "m_dup_diff": "Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {a}",
@@ -146,7 +147,8 @@ STR = {
  "en": {
   "db_fail": "⚠ Could not download the title database: {e}", "db_names_only": "  Scanning will use file names only.",
   "db_dl": "⬇ Downloading title database (titledb)… (once a week, ~180MB)", "db_reg": "  ✓ {reg}: +{n} titles",
-  "db_ok": "✓ Title database updated ({n} titles)", "read_fail": "  ⚠ Could not read: {fn} ({e})",
+  "db_ok": "✓ Title database updated ({n} titles)",
+  "ver_dl": "⬆ Checking for new updates (daily)…", "ver_ok": "✓ Update list refreshed", "read_fail": "  ⚠ Could not read: {fn} ({e})",
   "no_folder": "Folder not found: {root}", "scanning": "🔎 Scanning {root} …",
   "m_misplaced": "It is {a} but sits in a {b} folder", "m_nobase": "Update/DLC present but the Base game is missing",
   "m_dup_same": "Duplicate file – same as: {a}", "m_dup_diff": "Same game/version twice (different size, please check) – also: {a}",
@@ -405,7 +407,31 @@ class TitleDB:
                 self.log(tr("db_fail", e=e))
                 if age is None:
                     self.log(tr("db_names_only"))
+        else:
+            self.refresh_versions()
         self.load()
+
+    def versions_age_days(self):
+        try:
+            return (time.time() - os.path.getmtime(self.ver_path)) / 86400
+        except OSError:
+            return None
+
+    def refresh_versions(self, max_age_days=1):
+        """Η λίστα εκδόσεων (updates) είναι μικρή (~2MB): ελέγχεται κάθε μέρα.
+        The versions list is small (~2MB): checked daily for new updates."""
+        age = self.versions_age_days()
+        if age is not None and age < max_age_days:
+            return
+        try:
+            self.log(tr("ver_dl"))
+            vers = json.loads(http_get(TDB_URL + "versions.json", self.progress, "versions.json"))
+            with open(self.ver_path + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(vers, f, separators=(",", ":"))
+            os.replace(self.ver_path + ".tmp", self.ver_path)
+            self.log(tr("ver_ok"))
+        except Exception as e:
+            self.log(tr("db_fail", e=e))
 
     def download(self):
         self.log(tr("db_dl"))
@@ -725,6 +751,7 @@ class Scanner:
         }
         result = {"app": APP_NAME, "version": APP_VERSION, "credit": APP_CREDIT, "team": APP_TEAM, "lang": LANG,
                   "generated": int(time.time()), "root": root, "stats": stats,
+                  "dbDate": int(os.path.getmtime(self.db.ver_path)) if os.path.exists(self.db.ver_path) else None,
                   "games": out_games, "problems": problems, "unknown": unknown, "newFiles": sorted(new_rel)}
         self.write_site(result)
         self.log(tr("done", t=time.time() - t0, g=stats["games"], u=stats["withUpd"], d=stats["withDlc"], p=stats["problems"]))
@@ -822,7 +849,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--txt);bord
 .stat b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em}
 .stat span{color:var(--mut);font-size:13px}
 .stat.g b{color:var(--green)}.stat.a b{color:var(--amber)}.stat.v b{color:var(--violet)}.stat.r b{color:var(--pink)}.stat.bl b{color:var(--blue)}
-.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{white-space:nowrap;flex:none}
 .tab{background:none;border:none;color:var(--mut);padding:10px 14px;font-size:15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab.on{color:var(--txt);border-color:var(--red);font-weight:600}
 .tab .n{background:var(--card2);border-radius:20px;padding:1px 8px;font-size:12px;margin-left:6px;color:var(--mut)}
@@ -927,6 +954,21 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
 .pdfm button:hover{background:var(--card)}
 .pdfm label{display:flex;gap:8px;align-items:center;padding:7px 12px;font-size:13px;color:var(--mut);cursor:pointer}
 .pdfh{border-top:1px solid var(--line);margin-top:6px;padding:9px 12px 4px;font-size:12px;color:var(--mut)}
+.usum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:16px 0 4px;font-weight:600}
+.usum .s,.urow .s{color:var(--mut);font-size:12.5px;font-weight:400}
+.uh{margin:24px 0 10px;font-size:17px}.uh span{color:var(--mut);font-weight:400}
+.urow{display:grid;grid-template-columns:52px minmax(0,1fr) 190px minmax(0,1.1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:6px;cursor:pointer;transition:.12s}
+.urow:hover{border-color:var(--hov)}
+.urow img,.urow .ph{width:52px;height:52px;border-radius:9px;object-fit:cover;font-size:18px}
+.urow .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urow .un .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.um{display:flex;align-items:center;gap:8px}
+.uv{font-weight:800;font-size:15px;padding:3px 10px;border-radius:8px;background:var(--card2);font-variant-numeric:tabular-nums}
+.uv.old{color:var(--amber)}.uv.new{color:var(--green)}.uv.no{color:var(--mut)}
+.ua{color:var(--mut)}
+.uw{font-weight:600;color:var(--amber);font-size:13.5px}
+.ul{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media (max-width:820px){.urow{grid-template-columns:44px minmax(0,1fr) auto;padding:8px 10px}.urow .ur{grid-column:2 / -1}.urow img,.urow .ph{width:44px;height:44px}}
 #printArea{display:none}
 @media print{
   @page{size:A4;margin:11mm 10mm}
@@ -1013,12 +1055,14 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
   <div class="stats" id="stats"></div>
   <div class="tabs">
     <button class="tab on" data-tab="games">🎮 <span data-i="tab_games"></span><span class="n" id="nG"></span></button>
+    <button class="tab" data-tab="updates">⬆️ <span data-i="tab_upd"></span><span class="n" id="nU"></span></button>
     <button class="tab" data-tab="problems">⚠️ <span data-i="tab_prob"></span><span class="n" id="nP"></span></button>
   </div>
   <div id="pGames">
     <div class="chips" id="chips"></div>
     <div id="out"></div>
   </div>
+  <div id="pUpdates" style="display:none"></div>
   <div id="pProblems" style="display:none"></div>
 </main>
 <footer id="foot"></footer>
@@ -1050,6 +1094,9 @@ const I18N = {
   problems:"Προβλήματα", desc:"Περιγραφή", files:"Αρχεία", info:"Στοιχεία", publisher:"Εκδότης", release:"Κυκλοφορία", players:"Παίκτες",
   size_local:"Μέγεθος (τοπικά)", added:"Προστέθηκε", langs:"Γλώσσες", upd_hist:"Ιστορικό update", local:"Τοπικά", latest:"Τελευταίο",
   no_prob:"Κανένα πρόβλημα 🎉 Όλα είναι στη θέση τους.",
+  tab_upd:"Updates", u_check:"Τελευταίος έλεγχος για updates", u_sum:"{a} παιχνίδια έχουν νεότερο update · {b} δεν έχουν κανένα update · {c} με DLC που λείπουν",
+  u_out:"⚠️ Υπάρχει νεότερο update", u_none:"✗ Δεν έχεις κανένα update", u_dlc:"🧩 Λείπουν DLC", u_behind:"{n} εκδόσεις πίσω", u_behind1:"1 έκδοση πίσω",
+  u_have:"Έχεις", u_new:"Νεότερο", u_avail:"Διαθέσιμο", u_ok:"Όλα ενημερωμένα 🎉 Έχεις το τελευταίο update σε όλα τα παιχνίδια.", u_missing:"λείπουν",
   g_misplaced:"📁 Σε λάθος φάκελο", g_duplicate:"♊ Διπλά αρχεία", g_oldupd:"🕰 Παλιά updates (περιττά)", g_nobase:"❓ Update/DLC χωρίς Base", g_unknown:"🔍 Δεν αναγνωρίστηκαν",
   k_misplaced:"Σε λάθος φάκελο", k_duplicate:"Διπλό", k_oldupd:"Παλιό update", k_nobase:"Χωρίς Base", k_unknown:"Άγνωστο",
   m_misplaced:"Είναι {a} αλλά βρίσκεται σε φάκελο {b}", m_dup_same:"Διπλό αρχείο – ίδιο με: {a}", m_dup_diff:"Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {a}",
@@ -1076,6 +1123,9 @@ const I18N = {
   problems:"Problems", desc:"Description", files:"Files", info:"Details", publisher:"Publisher", release:"Release", players:"Players",
   size_local:"Size (local)", added:"Added", langs:"Languages", upd_hist:"Update history", local:"Local", latest:"Latest",
   no_prob:"No problems 🎉 Everything is in its place.",
+  tab_upd:"Updates", u_check:"Last update check", u_sum:"{a} games have a newer update · {b} have no update at all · {c} with missing DLC",
+  u_out:"⚠️ Newer update available", u_none:"✗ No update on disk", u_dlc:"🧩 Missing DLC", u_behind:"{n} versions behind", u_behind1:"1 version behind",
+  u_have:"You have", u_new:"Newest", u_avail:"Available", u_ok:"All up to date 🎉 You have the latest update for every game.", u_missing:"missing",
   g_misplaced:"📁 In the wrong folder", g_duplicate:"♊ Duplicate files", g_oldupd:"🕰 Old updates (redundant)", g_nobase:"❓ Update/DLC without Base", g_unknown:"🔍 Not recognised",
   k_misplaced:"Wrong folder", k_duplicate:"Duplicate", k_oldupd:"Old update", k_nobase:"No Base", k_unknown:"Unknown",
   m_misplaced:"It is {a} but sits in a {b} folder", m_dup_same:"Duplicate file – same as: {a}", m_dup_diff:"Same game/version twice (different size, please check) – also: {a}",
@@ -1135,7 +1185,7 @@ function renderStats(){
   const items = [["bl",s.games,T("st_games"),"all"],["g",s.withUpd,T("st_upd"),"upd"],["a",s.outdated,T("st_old"),"old"],
     ["v",s.withDlc,T("st_dlc",{n:s.dlcFiles}),"dlc"],["r",s.problems,T("st_prob"),"__p"],["",gb(s.size),T("st_files",{n:s.files}),"all"]];
   $("#stats").innerHTML = items.map(([c,v,l,f])=>`<div class="stat ${c}" data-f="${f}"><b>${v}</b><span>${l}</span></div>`).join("");
-  $("#stats").querySelectorAll(".stat").forEach(e=>e.onclick=()=>{ const f=e.dataset.f; if(f==="__p") return tab("problems"); tab("games"); st.f=f; draw(); });
+  $("#stats").querySelectorAll(".stat").forEach(e=>e.onclick=()=>{ const f=e.dataset.f; if(f==="__p") return tab("problems"); if(f==="old") return tab("updates"); tab("games"); st.f=f; draw(); });
   $("#nG").textContent = s.games; $("#nP").textContent = s.problems;
   $("#gen").textContent = T("updated") + ": " + dTS(D.generated) + " · " + D.root;
   $("#foot").innerHTML = `${esc(D.app)} v${esc(D.version)} · Developer: <b>${esc(D.credit)}</b> · ${esc(D.team)} · ${T("data_src")}: <a href="https://github.com/blawar/titledb" target="_blank">titledb</a> / Nintendo eShop`;
@@ -1273,9 +1323,35 @@ function renderProblems(){
   bindCopy($("#pProblems"));
 }
 
+function renderUpdates(){
+  const out = G.filter(g=>g.upd.outdated).sort((a,b)=>(b.upd.latestNum-(b.upd.num||0))-(a.upd.latestNum-(a.upd.num||0)) || a.name.localeCompare(b.name,LANG));
+  const none = G.filter(g=>!g.upd.have && g.upd.latest && g.base.have).sort((a,b)=>a.name.localeCompare(b.name,LANG));
+  const dlc = G.filter(g=>g.dlc.total>g.dlc.have).sort((a,b)=>(b.dlc.total-b.dlc.have)-(a.dlc.total-a.dlc.have) || a.name.localeCompare(b.name,LANG));
+  $("#nU").textContent = out.length + none.length;
+  const behind = g => { const n = g.upd.latestNum - (g.upd.num||0); return n===1 ? T("u_behind1") : T("u_behind",{n}); };
+  const row = (g, mid, right) => `<div class="urow" data-id="${g.id}">${cover(g)}
+      <div class="un"><div class="t">${esc(g.name)}</div><div class="s">${esc(g.publisher||"")} · ${g.id}</div></div>
+      <div class="um">${mid}</div><div class="ur">${right}</div></div>`;
+  let h = `<div class="usum"><div>${T("u_sum",{a:out.length,b:none.length,c:dlc.length})}</div>
+     <div class="s">${T("u_check")}: ${D.dbDate?dTS(D.dbDate):"–"}</div></div>`;
+  if (!out.length && !none.length) h += `<div class="empty">${T("u_ok")}</div>`;
+  if (out.length) h += `<h3 class="uh">${T("u_out")} <span>(${out.length})</span></h3>` + out.map(g=>row(g,
+      `<span class="uv old">#${g.upd.num ?? "?"}</span><span class="ua">→</span><span class="uv new">#${g.upd.latestNum}</span>`,
+      `<div class="uw">${behind(g)}</div><div class="s">${T("u_have")}: ${g.upd.date?dISO(g.upd.date):"–"} · ${T("u_new")}: ${dISO(g.upd.latestDate)}</div>`)).join("");
+  if (none.length) h += `<h3 class="uh">${T("u_none")} <span>(${none.length})</span></h3>` + none.map(g=>row(g,
+      `<span class="uv no">—</span><span class="ua">→</span><span class="uv new">#${g.upd.latestNum}</span>`,
+      `<div class="s">${T("u_avail")}: #${g.upd.latestNum} · ${dISO(g.upd.latestDate)}</div>`)).join("");
+  if (dlc.length) h += `<h3 class="uh">${T("u_dlc")} <span>(${dlc.length})</span></h3>` + dlc.map(g=>{ const miss=g.dlc.items.filter(d=>!d.have);
+      return row(g, `<span class="b dlc">DLC ${g.dlc.have}/${g.dlc.total}</span>`,
+      `<div class="s ul">${miss.slice(0,3).map(d=>esc(d.name)).join(" · ")}${miss.length>3?` · +${miss.length-3} ${T("u_missing")}`:""}</div>`); }).join("");
+  $("#pUpdates").innerHTML = h;
+  $("#pUpdates").querySelectorAll("[data-id]").forEach(e=>e.onclick=()=>openGame(e.dataset.id));
+}
+
 function tab(t){
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
   $("#pGames").style.display = t==="games"?"":"none"; $("#pProblems").style.display = t==="problems"?"":"none";
+  $("#pUpdates").style.display = t==="updates"?"":"none";
 }
 
 function setTheme(m){
@@ -1285,7 +1361,7 @@ function setTheme(m){
 function setLang(l){
   LANG = l; localStorageSet("ss_lang", l);
   applyStatic();
-  if (D) { renderStats(); renderProblems(); draw(); if (openId) openGame(openId); }
+  if (D) { renderStats(); renderProblems(); renderUpdates(); draw(); if (openId) openGame(openId); }
 }
 setTheme(localStorageGet("ss_theme") || "auto");
 document.querySelectorAll("#thm button").forEach(b=>b.onclick=()=>{ setTheme(b.dataset.t); toast(T("th_"+b.dataset.t)); });
@@ -1336,7 +1412,7 @@ function doPdf(mode){
 
 applyStatic();
 if (D) {
-  renderStats(); renderProblems(); draw();
+  renderStats(); renderProblems(); renderUpdates(); draw();
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
   let to; $("#q").oninput = e => { clearTimeout(to); to=setTimeout(()=>{ st.q=e.target.value; draw(); }, 120); };
   $("#sort").onchange = e => { st.sort=e.target.value; draw(); };

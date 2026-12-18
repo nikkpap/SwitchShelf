@@ -24,7 +24,7 @@
 | | |
 |---|---|
 | 🔍 **Accurate detection** | Reads the Title ID, type (Base / Update / DLC) and exact version **from inside every NSP/NSZ** (`cnmt.xml` / ticket). File names don't matter. XCI files without an ID are matched by name. |
-| ⬆️ **Updates** | Shows which update you have on disk (#number + date) and flags it ⚠️ when a newer one exists. |
+| ⬆️ **Updates** | Shows which update you have on disk (#number + date) and flags it ⚠️ when a newer one exists. A dedicated **Updates** tab lists everything that is behind; the update list is refreshed daily. |
 | 🧩 **DLC** | How many you have out of how many exist (`DLC 3/5`), with a ✓ / ○ list. |
 | ⚠️ **Problems** | Files in the wrong folder, duplicates, redundant old updates, Update/DLC without Base, unrecognised files. |
 | 👁 **Auto-watch** | Drop a new game into the folder and the catalog updates itself once the copy finishes, with a tray notification. |
@@ -45,7 +45,7 @@ Title data comes from the free, community-maintained [titledb](https://github.co
 </tr>
 <tr>
 <td><img src="docs/screenshots/problems-dark.png" alt="Problems"><br><sub>Problems: wrong folder, duplicates, old updates…</sub></td>
-<td><img src="docs/screenshots/list-dark.png" alt="List view"><br><sub>Compact list view</sub></td>
+<td><img src="docs/screenshots/updates-en.png" alt="Updates tab"><br><sub>Updates tab: what is behind and by how much</sub></td>
 </tr>
 <tr>
 <td><img src="docs/screenshots/pdf-menu.png" alt="PDF menu"><br><sub>One-click PDF export</sub></td>
@@ -88,10 +88,10 @@ If folder names contain `BASE` / `UPDATE` / `DLC`, SwitchShelf tells you when a 
 ## ⌨️ Command line
 
 ```bat
-python  SwitchShelf_v1.1.0.pyw --scan Z:\                 :: headless scan (e.g. Task Scheduler)
-python  SwitchShelf_v1.1.0.pyw --scan Z:\ --out D:\site   :: custom output folder
-python  SwitchShelf_v1.1.0.pyw --scan Z:\ --lang en       :: force language (el / en)
-pythonw SwitchShelf_v1.1.0.pyw --tray                     :: start hidden in the tray
+python  SwitchShelf_v1.2.0.pyw --scan Z:\                 :: headless scan (e.g. Task Scheduler)
+python  SwitchShelf_v1.2.0.pyw --scan Z:\ --out D:\site   :: custom output folder
+python  SwitchShelf_v1.2.0.pyw --scan Z:\ --lang en       :: force language (el / en)
+pythonw SwitchShelf_v1.2.0.pyw --tray                     :: start hidden in the tray
 ```
 
 ## 🛠 Development
@@ -102,6 +102,7 @@ pythonw SwitchShelf_v1.1.0.pyw --tray                     :: start hidden in the
 
 ## 📝 Changelog
 
+- **1.2.0**: New ⬆️ **Updates** tab listing every game with a newer update, no update or missing DLC; update list refreshed **daily**.
 - **1.1.0**: English / Greek in the app and the site; fully responsive game page (no more cut-off content); mobile header.
 - **1.0.2**: Auto / Light / Dark theme, new colour palette, Inter + JetBrains Mono fonts.
 - **1.0.1**: 📄 PDF export (all or filtered, with DLC and problems).
