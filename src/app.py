@@ -3,16 +3,20 @@
 SwitchShelf - Κατάλογος παιχνιδιών Nintendo Switch (backups) σε HTML5
 Σαρώνει έναν φάκελο (π.χ. Z:\\ του NAS) για .nsp/.nsz/.xci/.xcz, βρίσκει Base / Update / DLC,
 κατεβάζει στοιχεία από το δωρεάν titledb (github.com/blawar/titledb) και φτιάχνει site καταλόγου.
+Βρίσκει κάθε παιχνίδι και στη RomSlab (romslab.com) και από τον κατάλογο HTML μπορείς με ένα κλικ
+να δεις τους συνδέσμους λήψης (Base / Update / DLC / Mirror) και να ξεκινήσεις αυτόματη λήψη.
 
 Developer : Nikolaos K. Paridis (aka nikkpap)
 Team      : ALU DEV TEAM
 """
 APP_NAME = "SwitchShelf"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.3.9"
 APP_CREDIT = "Nikolaos K. Paridis (aka nikkpap)"
 APP_TEAM = "ALU DEV TEAM"
 
-import os, sys, re, json, time, gzip, struct, threading, unicodedata, difflib, urllib.request, shutil
+import os, sys, re, json, time, gzip, struct, threading, unicodedata, difflib, urllib.request, urllib.parse, shutil
+import subprocess, socket, webbrowser, html as _html, importlib, site, base64, hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # --------------------------------------------------------------------------------------
 # 0. Αυτόματη εγκατάσταση εξαρτήσεων (μόνο για το γραφικό περιβάλλον)
@@ -88,6 +92,10 @@ DEFAULT_SETTINGS = {
     "minimize_to_tray": True,
     "db_max_age_days": 7,
     "lang": "",                   # "" = όπως το σύστημα / follow system, "el", "en"
+    "sync_dir": "",               # φάκελος site/ του GitHub repo (π.χ. C:\...\SwitchShelf\site)
+    "sync_key": "",               # κωδικός κρυπτογράφησης του library.enc.json (PBKDF2 + AES-256-GCM)
+    "sync_auto": True,            # αυτόματο sync σε κάθε scan (μόνο αν έχει οριστεί sync_dir + sync_key)
+    "sync_push": True,            # git add/commit/push μετά το sync
 }
 
 
@@ -115,8 +123,7 @@ STR = {
  "el": {
   "db_fail": "⚠ Δεν ήταν δυνατή η λήψη της βάσης τίτλων: {e}", "db_names_only": "  Η σάρωση θα γίνει μόνο με τα ονόματα αρχείων.",
   "db_dl": "⬇ Λήψη βάσης τίτλων (titledb)… (μία φορά την εβδομάδα, ~180MB)", "db_reg": "  ✓ {reg}: +{n} τίτλοι",
-  "db_ok": "✓ Βάση τίτλων ενημερώθηκε ({n} τίτλοι)",
-  "ver_dl": "⬆ Έλεγχος για νέα updates (ημερήσιος)…", "ver_ok": "✓ Η λίστα updates ενημερώθηκε", "read_fail": "  ⚠ Ανάγνωση απέτυχε: {fn} ({e})",
+  "db_ok": "✓ Βάση τίτλων ενημερώθηκε ({n} τίτλοι)", "read_fail": "  ⚠ Ανάγνωση απέτυχε: {fn} ({e})",
   "no_folder": "Ο φάκελος δεν βρέθηκε: {root}", "scanning": "🔎 Σάρωση {root} …",
   "m_misplaced": "Είναι {a} αλλά βρίσκεται σε φάκελο {b}", "m_nobase": "Υπάρχει Update/DLC αλλά λείπει το Base παιχνίδι",
   "m_dup_same": "Διπλό αρχείο – ίδιο με: {a}", "m_dup_diff": "Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {a}",
@@ -143,12 +150,24 @@ STR = {
   "no_cat": "Δεν υπάρχει ακόμα κατάλογος – πάτα «Scan τώρα».", "pdf_open": "📄 Άνοιξε η εκτύπωση στον browser – διάλεξε «Αποθήκευση ως PDF».",
   "still_tray": "Συνεχίζω να παρακολουθώ τον φάκελο από το tray.", "running": "Το {app} τρέχει ήδη (δες το εικονίδιο στο tray).",
   "win_only": "Μόνο σε Windows", "lang_changed": "✓ Γλώσσα: Ελληνικά",
+  "rl_dl": "⬇ Λήψη καταλόγου RomSlab…", "rl_ok": "✓ RomSlab: {n} παιχνίδια διαθέσιμα", "rl_fail": "⚠ RomSlab: {e}",
+  "rl_empty": "ο κατάλογος RomSlab ήταν κενός ({n})",
+  "rl_page_ok": "🌐 Σελίδα RomSlab: {p} ({n} παιχνίδια)", "rl_page_fail": "⚠ Σελίδα RomSlab: {e}",
+  "open_rl": "🌐  RomSlab", "rl_no_cat": "Δεν υπάρχει ακόμα σελίδα RomSlab – πάτα «Scan τώρα».",
+  "sync_nokey": "⚠ Sync: λείπει sync_key – βάλε κωδικό για κρυπτογράφηση.", "sync_fail": "⚠ Sync: {e}",
+  "sync_ok": "☁ Sync: γράφτηκε το {fn} ({n} bytes)", "sync_same": "☁ GitHub: ήδη ενημερωμένο",
+  "sync_push_ok": "☁ GitHub: pushed ({m})", "sync_push_fail": "⚠ GitHub push: {e}",
+  "sync_nogit": "⚠ Sync: δεν βρέθηκε git repo στο {p}", "sync_nodata": "⚠ Sync: δεν υπάρχει data.json – τρέξε πρώτα scan.",
+  "dl_selenium": "⬇ Προετοιμασία αυτόματης λήψης (εγκατάσταση selenium)…", "dl_opening": "🌐 Άνοιγμα σελίδας λήψης…",
+  "dl_browser": "🌐 Αυτόματη λήψη: έλεγχος Cloudflare στον browser… (αν χρειαστεί, πάτα «Verify you are human»)",
+  "dl_done": "✓ Η λήψη ολοκληρώθηκε: {name}", "dl_fail": "⚠ Η λήψη απέτυχε: {e}",
+  "dl_manual": "🌐 Άνοιγμα σελίδας στον browser για χειροκίνητη λήψη: {url}",
+  "dl_err_continue": "Το κουμπί Continue δεν εμφανίστηκε", "dl_err_check": "Ο έλεγχος Cloudflare δεν ολοκληρώθηκε", "dl_err_file": "Το αρχείο δεν κατέβηκε",
  },
  "en": {
   "db_fail": "⚠ Could not download the title database: {e}", "db_names_only": "  Scanning will use file names only.",
   "db_dl": "⬇ Downloading title database (titledb)… (once a week, ~180MB)", "db_reg": "  ✓ {reg}: +{n} titles",
-  "db_ok": "✓ Title database updated ({n} titles)",
-  "ver_dl": "⬆ Checking for new updates (daily)…", "ver_ok": "✓ Update list refreshed", "read_fail": "  ⚠ Could not read: {fn} ({e})",
+  "db_ok": "✓ Title database updated ({n} titles)", "read_fail": "  ⚠ Could not read: {fn} ({e})",
   "no_folder": "Folder not found: {root}", "scanning": "🔎 Scanning {root} …",
   "m_misplaced": "It is {a} but sits in a {b} folder", "m_nobase": "Update/DLC present but the Base game is missing",
   "m_dup_same": "Duplicate file – same as: {a}", "m_dup_diff": "Same game/version twice (different size, please check) – also: {a}",
@@ -175,6 +194,19 @@ STR = {
   "no_cat": "No catalog yet – press “Scan now”.", "pdf_open": "📄 Print dialog opened in the browser – choose “Save as PDF”.",
   "still_tray": "Still watching the folder from the tray.", "running": "{app} is already running (see the tray icon).",
   "win_only": "Windows only", "lang_changed": "✓ Language: English",
+  "rl_dl": "⬇ Downloading RomSlab index…", "rl_ok": "✓ RomSlab: {n} games available", "rl_fail": "⚠ RomSlab: {e}",
+  "rl_empty": "the RomSlab index was empty ({n})",
+  "rl_page_ok": "🌐 RomSlab page: {p} ({n} games)", "rl_page_fail": "⚠ RomSlab page: {e}",
+  "open_rl": "🌐  RomSlab", "rl_no_cat": "No RomSlab page yet – press “Scan now”.",
+  "sync_nokey": "⚠ Sync: sync_key is missing – set a password for encryption.", "sync_fail": "⚠ Sync: {e}",
+  "sync_ok": "☁ Sync: wrote {fn} ({n} bytes)", "sync_same": "☁ GitHub: already up to date",
+  "sync_push_ok": "☁ GitHub: pushed ({m})", "sync_push_fail": "⚠ GitHub push: {e}",
+  "sync_nogit": "⚠ Sync: no git repo found at {p}", "sync_nodata": "⚠ Sync: data.json not found – run a scan first.",
+  "dl_selenium": "⬇ Preparing automatic download (installing selenium)…", "dl_opening": "🌐 Opening download page…",
+  "dl_browser": "🌐 Auto download: Cloudflare check in the browser… (if asked, click “Verify you are human”)",
+  "dl_done": "✓ Download finished: {name}", "dl_fail": "⚠ Download failed: {e}",
+  "dl_manual": "🌐 Opened the page in your browser for a manual download: {url}",
+  "dl_err_continue": "The Continue button never appeared", "dl_err_check": "The Cloudflare check did not complete", "dl_err_file": "The file did not download",
  },
 }
 LANG = "en"
@@ -407,31 +439,7 @@ class TitleDB:
                 self.log(tr("db_fail", e=e))
                 if age is None:
                     self.log(tr("db_names_only"))
-        else:
-            self.refresh_versions()
         self.load()
-
-    def versions_age_days(self):
-        try:
-            return (time.time() - os.path.getmtime(self.ver_path)) / 86400
-        except OSError:
-            return None
-
-    def refresh_versions(self, max_age_days=1):
-        """Η λίστα εκδόσεων (updates) είναι μικρή (~2MB): ελέγχεται κάθε μέρα.
-        The versions list is small (~2MB): checked daily for new updates."""
-        age = self.versions_age_days()
-        if age is not None and age < max_age_days:
-            return
-        try:
-            self.log(tr("ver_dl"))
-            vers = json.loads(http_get(TDB_URL + "versions.json", self.progress, "versions.json"))
-            with open(self.ver_path + ".tmp", "w", encoding="utf-8") as f:
-                json.dump(vers, f, separators=(",", ":"))
-            os.replace(self.ver_path + ".tmp", self.ver_path)
-            self.log(tr("ver_ok"))
-        except Exception as e:
-            self.log(tr("db_fail", e=e))
 
     def download(self):
         self.log(tr("db_dl"))
@@ -524,6 +532,390 @@ class TitleDB:
 
 
 # --------------------------------------------------------------------------------------
+# 4b. RomsLab (κατάλογος παιχνιδιών + σύνδεσμοι λήψης)
+# --------------------------------------------------------------------------------------
+ROMSLAB = "https://romslab.com"
+ROMSLAB_INDEX_URL = ROMSLAB + "/games-index-1/"
+ROMSLAB_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+              "Chrome/124.0 Safari/537.36")
+RE_RL_ITEM = re.compile(r'<li>\s*<a\s+href="(/[^"]+/)"[^>]*>(.*?)</a>\s*</li>', re.S)
+RE_RL_BTNS = re.compile(r'<div class="btns">(.*?)</div>', re.S)
+RE_RL_A = re.compile(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', re.S)
+
+
+def roms_title_key(s):
+    """Κανονικοποίηση τίτλου για ταίριασμα με τη RomSlab (χωρίς Switch/NSP/Free Download κ.λπ.)."""
+    s = strip_tm(s or "")
+    s = re.sub(r"(?i)\s*\+\s*(?:update|upd|dlcs?|all|bundle).*$", " ", s)
+    s = re.sub(r"(?i)\b(?:switch(?:\s*2)?|nsp|nsz|xci|xcz|free\s+download|romslab)\b", " ", s)
+    s = re.sub(r"(?i)\((?:demo|usa|eur|europe|us|jp|beta)\)", " ", s)
+    return norm(s)
+
+
+def romslab_display(raw):
+    """Καθαρός τίτλος για εμφάνιση από τον τίτλο της RomSlab (χωρίς «Switch NSP Free Download» κ.λπ.)."""
+    s = _html.unescape(re.sub(r"<[^>]+>", " ", raw or ""))
+    s = " ".join(s.split())
+    m = re.search(r"(\s*[\(\[]\s*(?:demo|beta|early access|update|dlc[^\)\]]*)\s*[\)\]])\s*$", s, re.I)
+    tail = m.group(1) if m else ""
+    head = s[:m.start()] if m else s
+    pats = (
+        r"(?i)\s*(?:[-–—:|]\s*)?(?:switch(?:\s*2)?(?:\s+(?:nsp|nps|nsz|xci|xcz|nup))?|ps5(?:\s+pkg)?|nsp|nps|nsz|xci|xcz|nup)(?:\s*\+\s*(?:update|upd|dlcs?))?\s*(?:free[e]?\s*)?downl\w*\s*$",
+        r"(?i)\s*(?:free[e]?\s*)?downl\w*\s+(?:switch(?:\s*2)?(?:\s+(?:nsp|nps|nsz|xci|xcz|nup))?|ps5(?:\s+pkg)?)\s*$",
+        r"(?i)\s*(?:[-–—:|]\s*)?(?:switch(?:\s*2)?\s+(?:nsp|nps|nsz|xci|xcz|nup)|ps5\s+pkg)\s*$",
+        r"(?i)\s*(?:free[e]?\s*)?downl\w*\s*$",
+    )
+    for _ in range(3):
+        old = head
+        for p in pats:
+            head = re.sub(p, "", head).strip()
+        if head == old:
+            break
+    head = head.strip(" -–—:|") or s
+    return (head + tail).strip()
+
+
+def romslab_platform(raw, href=""):
+    """Πλατφόρμα / μορφή από τον τίτλο ή το URL της RomSlab (nsp, xci, nsz, switch2, ps5, pc, xbox, sw, other)."""
+    s = _html.unescape(re.sub(r"<[^>]+>", " ", raw or "")) + " " + (href or "")
+    s = " " + " ".join(s.lower().replace("-", " ").replace("_", " ").split()) + " "
+    fmt = None
+    for t in ("nup", "nsp", "nps", "nsz", "xci", "xcz"):
+        if re.search(r"\b" + t + r"\b", s):
+            fmt = t
+            break
+    if re.search(r"\bps5\b|playstation 5", s):
+        return "ps5"
+    if re.search(r"\bps4\b|playstation 4", s):
+        return "ps4"
+    if re.search(r"\bxbox\b", s):
+        return "xbox"
+    if fmt == "nup":
+        return "switch2"
+    if fmt in ("nsp", "nps", "nsz", "xci", "xcz"):
+        return "nsp" if fmt == "nps" else fmt
+    if re.search(r"\bfor pc\b|\bpc version\b|\bwindows\b", s):
+        return "pc"
+    if re.search(r"\bswitch\s*2\b", s):
+        return "switch2"
+    if re.search(r"\bswitch\b|\bswicth\b", s):
+        return "sw"
+    if re.search(r"\bpc\b", s):
+        return "pc"
+    return "other"
+
+
+class RomsLab:
+    def __init__(self, log=print, progress=None):
+        self.log, self.progress = log, progress
+        self.dir = data_dir()
+        self.idx_path = os.path.join(self.dir, "romslab_index.json")
+        self.links_path = os.path.join(self.dir, "romslab_links.json")
+        self.by_key, self.keys, self.items, self._links = {}, [], [], {}
+        self._has_items = False
+
+    def age_days(self):
+        try:
+            return (time.time() - os.path.getmtime(self.idx_path)) / 86400
+        except OSError:
+            return None
+
+    def ensure(self, max_age_days=7, force=False):
+        age = self.age_days()
+        tried = False
+        if force or age is None or age > max_age_days:
+            tried = True
+            try:
+                self.download()
+            except Exception as e:
+                self.log(tr("rl_fail", e=e))
+        self.load()
+        if not self._has_items and age is not None and not tried:
+            # παλιά έκδοση cache χωρίς λίστα τίτλων -> μία ανανέωση
+            try:
+                self.download()
+                self.load()
+            except Exception as e:
+                self.log(tr("rl_fail", e=e))
+
+    def download(self):
+        self.log(tr("rl_dl"))
+        raw = http_get(ROMSLAB_INDEX_URL, self.progress, "romslab")
+        html = raw.decode("utf-8", "replace")
+        titles = {}   # key -> (url, num, display_title)
+        for m in RE_RL_ITEM.finditer(html):
+            href, text = m.group(1), _html.unescape(re.sub(r"<[^>]+>", "", m.group(2)))
+            if not text.strip() or "games-index" in href:
+                continue
+            k = roms_title_key(text)
+            if not k:
+                continue
+            sm = re.search(r"-(\d+)/$", href)          # ίδιος τίτλος με -2, -3… = νεότερη επανανάρτηση
+            num = int(sm.group(1)) if sm else 0
+            if k not in titles or num > titles[k][1]:
+                titles[k] = (ROMSLAB + href, num, romslab_display(text), romslab_platform(text, href))
+        items = [{"key": k, "title": v[2] or v[0], "url": v[0], "plat": v[3]} for k, v in titles.items()]
+        items.sort(key=lambda it: norm(it["title"]))
+        titles = {k: v[0] for k, v in titles.items()}
+        if len(titles) < 100:
+            raise RuntimeError(tr("rl_empty", n=len(titles)))
+        with open(self.idx_path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump({"updated": int(time.time()), "titles": titles, "items": items}, f, ensure_ascii=False)
+        os.replace(self.idx_path + ".tmp", self.idx_path)
+        self.log(tr("rl_ok", n=len(titles)))
+
+    def load(self):
+        data = {}
+        try:
+            with open(self.idx_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception:
+            data = {}
+        self.by_key = data.get("titles", {})
+        self.keys = list(self.by_key.keys())
+        if data.get("items"):
+            self.items = data["items"]
+            for it in self.items:
+                if not it.get("plat"):
+                    it["plat"] = romslab_platform(it.get("title"), it.get("url"))
+            self._has_items = True
+        else:
+            # συμβατότητα με παλιό cache: προσωρινοί τίτλοι από τα κλειδιά
+            self.items = [{"key": k, "title": romslab_display(k), "url": u, "plat": romslab_platform(k, u)}
+                          for k, u in self.by_key.items()]
+            self._has_items = False
+
+    def match(self, name):
+        if not self.by_key:
+            return None
+        k = roms_title_key(name)
+        if not k:
+            return None
+        for q in (k, k[4:] if k.startswith("the ") else None):
+            if not q:
+                continue
+            if q in self.by_key:
+                return self.by_key[q]
+            if len(q) >= 5:
+                c = difflib.get_close_matches(q, self.keys, n=1, cutoff=0.9)
+                if c:
+                    return self.by_key[c[0]]
+        return None
+
+    def links(self, page_url):
+        """Επιστρέφει τους συνδέσμους λήψης (Base/Update/DLC/Mirror) από τη σελίδα της RomSlab."""
+        if not page_url.startswith(ROMSLAB + "/"):
+            return []
+        try:
+            with open(self.links_path, "r", encoding="utf-8") as f:
+                self._links = json.load(f)
+        except Exception:
+            self._links = {}
+        ent = self._links.get(page_url)
+        if ent and time.time() - ent.get("t", 0) < 3 * 86400:
+            return ent.get("links", [])
+        req = urllib.request.Request(page_url, headers={"User-Agent": ROMSLAB_UA})
+        with urllib.request.urlopen(req, timeout=45) as r:
+            html = r.read().decode("utf-8", "replace")
+        out = []
+        m = RE_RL_BTNS.search(html)
+        if m:
+            for a in RE_RL_A.finditer(m.group(1)):
+                url = _html.unescape(a.group(1).strip())
+                label = " ".join(_html.unescape(re.sub(r"<[^>]+>", " ", a.group(2))).split())
+                if not url.startswith("http") or "discord.gg" in url or "discord.com" in url:
+                    continue
+                low = label.lower()
+                if "download here" in low or low.startswith("base") or "base game" in low:
+                    kind = "base"
+                elif "update" in low:
+                    kind = "upd"
+                elif "dlc" in low:
+                    kind = "dlc"
+                elif "mirror" in low:
+                    kind = "mirror"
+                else:
+                    kind = "other"
+                out.append({"label": label or kind, "kind": kind, "url": url,
+                            "host": urllib.parse.urlparse(url).netloc.lower().replace("www.", "")})
+        self._links[page_url] = {"t": int(time.time()), "links": out}
+        try:
+            with open(self.links_path, "w", encoding="utf-8") as f:
+                json.dump(self._links, f, ensure_ascii=False)
+        except Exception:
+            pass
+        return out
+
+
+def encrypt_feed(payload, password, iterations=200000):
+    """Κρυπτογράφηση (PBKDF2-SHA256 + AES-256-GCM) συμβατή με WebCrypto της σελίδας."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    salt, nonce = os.urandom(16), os.urandom(12)
+    key = hashlib.pbkdf2_hmac("sha256", str(password).encode("utf-8"), salt, iterations, dklen=32)
+    pt = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    ct = AESGCM(key).encrypt(nonce, pt, b"SwitchShelfLibrary")
+    b64 = lambda b: base64.b64encode(b).decode("ascii")
+    return {"v": 1, "alg": "AES-256-GCM", "kdf": "PBKDF2-SHA256", "iter": iterations, "aad": "SwitchShelfLibrary",
+            "salt": b64(salt), "nonce": b64(nonce), "data": b64(ct), "generated": int(time.time()),
+            "app": APP_NAME, "version": APP_VERSION}
+
+
+def sync_library(settings, result, log=print, out=None):
+    """Γράφει το κρυπτογραφημένο library.enc.json + τη δημόσια σελίδα στον φάκελο sync_dir και (προαιρετικά) κάνει git push."""
+    sync_dir = (settings.get("sync_dir") or "").strip()
+    key = (settings.get("sync_key") or "").strip()
+    if not sync_dir:
+        return False
+    if not key:
+        log(tr("sync_nokey"))
+        return False
+    sync_dir = os.path.abspath(sync_dir)
+    os.makedirs(sync_dir, exist_ok=True)
+    out = out or out_dir_for(settings)
+    payload = json.loads(json.dumps(result, ensure_ascii=False))
+    for g in payload.get("games", []):
+        g["icon"] = None          # στο live site χρησιμοποιούνται οι remote εικόνες της titledb
+    feed = os.path.join(sync_dir, "library.enc.json")
+    with open(feed + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(encrypt_feed(payload, key), f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(feed + ".tmp", feed)
+    log(tr("sync_ok", fn="library.enc.json", n=os.path.getsize(feed)))
+    for name in ("index.html", "romslab.html", "romslab-data.js"):
+        src = os.path.join(out, name)
+        if os.path.exists(src):
+            shutil.copy2(src, os.path.join(sync_dir, name))
+    with open(os.path.join(sync_dir, "data.js"), "w", encoding="utf-8") as f:
+        f.write("window.SWITCH_DATA = null;\n")
+    stale = os.path.join(sync_dir, "data.json")
+    if os.path.exists(stale):
+        try:
+            os.remove(stale)
+        except OSError:
+            pass
+    if not settings.get("sync_push", True):
+        return True
+    repo = None
+    for root in (sync_dir, os.path.dirname(sync_dir), os.path.dirname(os.path.dirname(sync_dir))):
+        if os.path.isdir(os.path.join(root, ".git")):
+            repo = root
+            break
+    if not repo:
+        log(tr("sync_nogit", p=sync_dir))
+        return True
+    rel = os.path.relpath(sync_dir, repo).replace("\\", "/")
+    flags = 0x08000000 if os.name == "nt" else 0
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+
+    def git(*args):
+        return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=300, creationflags=flags, env=env)
+    try:
+        git("add", "-A", "--", rel)
+        st = git("status", "--porcelain", "--", rel)
+        if not (st.stdout or "").strip():
+            log(tr("sync_same"))
+            return True
+        msg = f"Sync library feed ({time.strftime('%Y-%m-%d %H:%M')})"
+        c = git("commit", "-m", msg)
+        if c.returncode != 0:
+            log(tr("sync_push_fail", e=(c.stderr or c.stdout or "").strip()[-300:]))
+            return False
+        p = git("push")
+        if p.returncode != 0:
+            log(tr("sync_push_fail", e=(p.stderr or p.stdout or "").strip()[-300:]))
+            return False
+        log(tr("sync_push_ok", m=msg))
+        return True
+    except Exception as e:
+        log(tr("sync_push_fail", e=e))
+        return False
+
+
+def build_romslab_data(db, roms, local_games):
+    """Φτιάχνει τα δεδομένα της ξεχωριστής σελίδας RomSlab (χωρίς να αγγίζει τα παιχνίδια του χρήστη)."""
+    local_by_id = {g.get("id"): g for g in (local_games or []) if g.get("id")}
+
+    # γρήγορο ταίριασμα τίτλων RomSlab -> titledb (base τίτλοι)
+    idx, score = {}, {}
+    for tid, e in (db.titles or {}).items():
+        if tid_kind(tid) != "base":
+            continue
+        nm = e.get("name") or ""
+        sc = (1 if re.search(r"Switch(?:™)?\s*2 Edition|Upgrade Pack", nm, re.I) else 0,
+              0 if e.get("iconUrl") else 1, 0 if e.get("releaseDate") else 1)
+        for n in {nm, display_name(nm)}:
+            k = roms_title_key(n)
+            if not k:
+                continue
+            if k not in idx or sc < score[k]:
+                idx[k] = tid
+                score[k] = sc
+    inv = {}
+    for k in idx:
+        for w in k.split():
+            if len(w) >= 4:
+                inv.setdefault(w, []).append(k)
+
+    def match(k):
+        if not k:
+            return None
+        for q in (k, k[4:] if k.startswith("the ") else None):
+            if q and q in idx:
+                return idx[q]
+        q = k[4:] if k.startswith("the ") else k
+        cand = set()
+        for w in sorted((w for w in q.split() if len(w) >= 4), key=len, reverse=True):
+            cand.update(inv.get(w, ()))
+        if cand:
+            c = difflib.get_close_matches(q, cand, n=1, cutoff=0.9)
+            if c:
+                return idx[c[0]]
+        return None
+
+    out = []
+    for it in (roms.items or []):
+        k = it.get("key") or roms_title_key(it.get("title"))
+        url = it.get("url") or roms.by_key.get(k) or ""
+        if not url:
+            continue
+        tid = match(k)
+        e = (db.titles or {}).get(tid) if tid else None
+        loc = local_by_id.get(tid) if tid else None
+        if e and e.get("name"):
+            name = display_name(e.get("name")) or it.get("title") or k
+        else:
+            name = romslab_display(it.get("title") or "") or k
+            tid, e = None, None
+        rec = {"n": name, "u": url, "pf": it.get("plat") or romslab_platform(it.get("title"), url)}
+        if tid:
+            rec["id"] = tid
+            for key, src in (("p", "publisher"), ("d", "developer"), ("r", "releaseDate"), ("c", "category"),
+                             ("pl", "numberOfPlayers"), ("l", "languages"), ("b", "bannerUrl"), ("ir", "iconUrl")):
+                v = e.get(src)
+                if v:
+                    rec[key] = v
+            desc = e.get("description")
+            if desc:
+                rec["ds"] = desc[:1800]
+            intro = e.get("intro")
+            if intro:
+                rec["in"] = intro
+            shots = (e.get("screenshots") or [])[:4]
+            if shots:
+                rec["sh"] = shots
+            size = e.get("size")
+            if size:
+                rec["s"] = size
+        out.append(rec)
+    out.sort(key=lambda x: norm(x["n"]))
+    return {"app": APP_NAME, "version": APP_VERSION, "credit": APP_CREDIT, "team": APP_TEAM, "lang": LANG,
+            "generated": int(time.time()), "source": ROMSLAB_INDEX_URL,
+            "stats": {"total": len(out), "matched": sum(1 for x in out if x.get("id")),
+                      "withIcon": sum(1 for x in out if x.get("ir"))},
+            "games": out}
+
+
+# --------------------------------------------------------------------------------------
 # 5. Σάρωση
 # --------------------------------------------------------------------------------------
 EXTS = {".nsp", ".nsz", ".xci", ".xcz"}
@@ -557,6 +949,7 @@ class Scanner:
         self.log = log
         self.progress = progress
         self.db = db or TitleDB(log, progress)
+        self.roms = None
         self.cache_path = os.path.join(data_dir(), "probe_cache.json")
         self.state_path = os.path.join(data_dir(), "state.json")
 
@@ -603,6 +996,12 @@ class Scanner:
             raise RuntimeError(tr("no_folder", root=root))
         t0 = time.time()
         self.db.ensure(self.s.get("db_max_age_days", 7))
+        try:
+            self.roms = RomsLab(self.log, self.progress)
+            self.roms.ensure(self.s.get("db_max_age_days", 7), force=bool(self.s.get("_refresh_roms")))
+        except Exception as e:
+            self.log(tr("rl_fail", e=e))
+            self.roms = None
         self.log(tr("scanning", root=root))
         files = list_files(root)
         cache = self._load(self.cache_path)
@@ -727,7 +1126,7 @@ class Scanner:
                 "isNew": any(f["path"] in new_rel for f in all_files),
                 "base": {"have": bool(g["base"]), "files": g["base"]},
                 "upd": upd, "dlc": {"have": n_have, "total": len(items), "items": items},
-                "flags": flags,
+                "flags": flags, "roms": self.roms.match(name) if self.roms else None,
             })
         for u in unknown:
             problems.append({"kind": "unknown", "game": None, "path": u["path"], "code": "unknown", "args": [],
@@ -751,7 +1150,6 @@ class Scanner:
         }
         result = {"app": APP_NAME, "version": APP_VERSION, "credit": APP_CREDIT, "team": APP_TEAM, "lang": LANG,
                   "generated": int(time.time()), "root": root, "stats": stats,
-                  "dbDate": int(os.path.getmtime(self.db.ver_path)) if os.path.exists(self.db.ver_path) else None,
                   "games": out_games, "problems": problems, "unknown": unknown, "newFiles": sorted(new_rel)}
         self.write_site(result)
         self.log(tr("done", t=time.time() - t0, g=stats["games"], u=stats["withUpd"], d=stats["withDlc"], p=stats["problems"]))
@@ -786,9 +1184,451 @@ class Scanner:
             f.write(HTML_TEMPLATE.replace("{{APP}}", APP_NAME).replace("{{VER}}", APP_VERSION)
                     .replace("{{CREDIT}}", APP_CREDIT).replace("{{TEAM}}", APP_TEAM))
         self.log(tr("catalog_at", p=os.path.join(out, "index.html")))
+        self.write_romslab(result)
+        if self.s.get("sync_auto", True) and (self.s.get("sync_dir") or "").strip():
+            try:
+                sync_library(self.s, result, self.log, out)
+            except Exception as e:
+                self.log(tr("sync_fail", e=e))
+
+    def write_romslab(self, result):
+        """Ξεχωριστή σελίδα με τον κατάλογο της RomSlab (δεν αλλάζει τα παιχνίδια του χρήστη)."""
+        try:
+            roms = getattr(self, "roms", None)
+            if roms is None or not getattr(roms, "items", None):
+                r = RomsLab(self.log, self.progress)
+                r.load()
+                roms = r
+            if not roms or not roms.items:
+                return
+            data = build_romslab_data(self.db, roms, result.get("games"))
+            out = out_dir_for(self.s)
+            with open(os.path.join(out, "romslab-data.js"), "w", encoding="utf-8") as f:
+                f.write("window.ROMSLAB_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";")
+            with open(os.path.join(out, "romslab.html"), "w", encoding="utf-8") as f:
+                f.write(ROMSLAB_TEMPLATE.replace("{{APP}}", APP_NAME).replace("{{VER}}", APP_VERSION)
+                        .replace("{{CREDIT}}", APP_CREDIT).replace("{{TEAM}}", APP_TEAM))
+            self.log(tr("rl_page_ok", p=os.path.join(out, "romslab.html"), n=data["stats"]["total"]))
+        except Exception as e:
+            self.log(tr("rl_page_fail", e=e))
+
+
+# --------------------------------------------------------------------------------------
+# 5b. Αυτόματη λήψη από RomSlab / DataNodes (με πραγματικό browser) + τοπική γέφυρα για τον κατάλογο
+# --------------------------------------------------------------------------------------
+BRIDGE_PORTS = list(range(48765, 48776))
+
+
+def _find_browser():
+    cands = []
+    if os.name == "nt":
+        for base in (os.environ.get("PROGRAMFILES", r"C:\Program Files"),
+                     os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"),
+                     os.environ.get("LOCALAPPDATA", "")):
+            if not base:
+                continue
+            cands += [os.path.join(base, r"Google\Chrome\Application\chrome.exe"),
+                      os.path.join(base, r"Microsoft\Edge\Application\msedge.exe")]
+    for name in ("google-chrome", "chromium", "chromium-browser", "microsoft-edge", "msedge"):
+        p = shutil.which(name)
+        if p:
+            cands.append(p)
+    for c in cands:
+        if os.path.isfile(c):
+            return c
+    return None
+
+
+def _ensure_selenium(log):
+    try:
+        import selenium  # noqa: F401
+        return True
+    except ImportError:
+        pass
+    log(tr("dl_selenium"))
+    py = sys.executable
+    if py.lower().endswith("pythonw.exe"):
+        alt = py[:-len("pythonw.exe")] + "python.exe"
+        if os.path.exists(alt):
+            py = alt
+    flags = 0x08000000 if os.name == "nt" else 0
+    for extra in ([], ["--user"]):
+        try:
+            subprocess.call([py, "-m", "pip", "install", "--disable-pip-version-check", *extra, "selenium"],
+                            creationflags=flags)
+        except Exception:
+            pass
+        try:
+            sp = site.getusersitepackages()
+            if sp not in sys.path:
+                sys.path.append(sp)
+            importlib.invalidate_caches()
+            import selenium  # noqa: F401
+            return True
+        except ImportError:
+            continue
+    return False
+
+
+class DownloadManager:
+    """Ουρά λήψεων: απευθείας HTTP για απλούς συνδέσμους, πραγματικός browser (CDP/Selenium) για DataNodes."""
+
+    def __init__(self, log=None, notify=None):
+        self.log = log or (lambda m: None)
+        self.notify = notify or (lambda title, msg: None)
+        self.dir = os.path.join(os.path.expanduser("~"), "Downloads", APP_NAME)
+        self.rl = RomsLab()
+        self.jobs, self.seq = {}, 0
+        self.lock = threading.Lock()
+        self.browser_lock = threading.Lock()
+        self.click_timeout = 45
+        self.check_timeout = 300
+
+    def snapshot(self):
+        with self.lock:
+            return [dict(j) for j in sorted(self.jobs.values(), key=lambda x: x["id"])]
+
+    def _set(self, jid, **kw):
+        with self.lock:
+            self.jobs[jid].update(kw)
+
+    def start(self, url, label="", game=""):
+        with self.lock:
+            self.seq += 1
+            jid = self.seq
+            self.jobs[jid] = {"id": jid, "url": url, "label": label, "game": game, "state": "queued",
+                              "got": 0, "total": 0, "file": None, "error": None, "started": int(time.time())}
+        threading.Thread(target=self._run, args=(jid, url), daemon=True).start()
+        return jid
+
+    def _run(self, jid, url):
+        self._set(jid, state="opening")
+        try:
+            host = urllib.parse.urlparse(url).netloc.lower().replace("www.", "")
+            if host == "datanodes.to":
+                self._datanodes(jid, url)
+            else:
+                self._direct(jid, url)
+        except Exception as e:
+            self._set(jid, state="error", error=str(e))
+            self.log(tr("dl_fail", e=e))
+
+    def _direct(self, jid, url):
+        os.makedirs(self.dir, exist_ok=True)
+        req = urllib.request.Request(url, headers={"User-Agent": ROMSLAB_UA, "Accept": "*/*"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            ctype = (r.headers.get("Content-Type") or "").lower()
+            if "text/html" in ctype:
+                webbrowser.open(url)
+                self._set(jid, state="manual")
+                self.log(tr("dl_manual", url=url))
+                return
+            cd = r.headers.get("Content-Disposition") or ""
+            m = re.search(r"filename\*?=(?:UTF-8'')?\"?([^\";]+)", cd, re.I)
+            name = urllib.parse.unquote(m.group(1)) if m else ""
+            if not name:
+                name = urllib.parse.unquote(os.path.basename(urllib.parse.urlparse(url).path)) or "download.bin"
+            name = re.sub(r'[<>:"/\\|?*]', "_", name)
+            path = os.path.join(self.dir, name)
+            base, ext = os.path.splitext(path)
+            n = 2
+            while os.path.exists(path):
+                path = f"{base} ({n}){ext}"
+                n += 1
+            total = int(r.headers.get("Content-Length") or 0)
+            self._set(jid, state="downloading", file=os.path.basename(path), total=total)
+            got = 0
+            with open(path + ".part", "wb") as f:
+                while True:
+                    chunk = r.read(1 << 16)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    got += len(chunk)
+                    self._set(jid, got=got)
+            os.replace(path + ".part", path)
+            self._set(jid, state="done", got=got)
+            self.log(tr("dl_done", name=os.path.basename(path)))
+            self.notify(APP_NAME, tr("dl_done", name=os.path.basename(path)))
+
+    @staticmethod
+    def _close_extra_tabs(drv):
+        try:
+            hs = drv.window_handles
+            if len(hs) <= 1:
+                return
+            main = hs[0]
+            for h in hs:
+                drv.switch_to.window(h)
+                if "datanodes.to" in (drv.current_url or ""):
+                    main = h
+            for h in hs:
+                if h != main:
+                    drv.switch_to.window(h)
+                    drv.close()
+            drv.switch_to.window(main)
+        except Exception:
+            pass
+
+    def _datanodes(self, jid, url):
+        os.makedirs(self.dir, exist_ok=True)
+        exe = _find_browser()
+        if not exe:
+            webbrowser.open(url)
+            self._set(jid, state="manual")
+            self.log(tr("dl_manual", url=url))
+            return
+        if not _ensure_selenium(self.log):
+            webbrowser.open(url)
+            self._set(jid, state="manual")
+            self.log(tr("dl_manual", url=url))
+            return
+        from selenium import webdriver
+        edge = "msedge" in os.path.basename(exe).lower()
+        if edge:
+            from selenium.webdriver.edge.options import Options as BrowserOptions
+            from selenium.webdriver.edge.service import Service as BrowserService
+        else:
+            from selenium.webdriver.chrome.options import Options as BrowserOptions
+            from selenium.webdriver.chrome.service import Service as BrowserService
+        with self.browser_lock:
+            prof = os.path.join(data_dir(), "browser_profile")
+            os.makedirs(prof, exist_ok=True)
+            s = socket.socket()
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+            s.close()
+            args = [exe, f"--remote-debugging-port={port}", f"--user-data-dir={prof}", "--no-first-run",
+                    "--no-default-browser-check", "--window-size=1140,860", "--window-position=80,60", "about:blank"]
+            proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            drv = None
+            try:
+                for _ in range(80):
+                    time.sleep(0.25)
+                    try:
+                        socket.create_connection(("127.0.0.1", port), 0.3).close()
+                        break
+                    except OSError:
+                        pass
+                o = BrowserOptions()
+                o.add_experimental_option("debuggerAddress", f"127.0.0.1:{port}")
+                drv = (webdriver.Edge(options=o, service=BrowserService()) if edge
+                       else webdriver.Chrome(options=o, service=BrowserService()))
+                try:
+                    drv.execute_cdp_cmd("Browser.setDownloadBehavior",
+                                        {"behavior": "allow", "downloadPath": self.dir, "eventsEnabled": False})
+                except Exception:
+                    try:
+                        drv.execute_cdp_cmd("Page.setDownloadBehavior", {"behavior": "allow", "downloadPath": self.dir})
+                    except Exception:
+                        pass
+                before = set(os.listdir(self.dir))
+                drv.execute_script("window.location.href = arguments[0];", url)
+                self.log(tr("dl_browser"))
+                ok = False
+                deadline = time.time() + self.click_timeout
+                while time.time() < deadline:
+                    time.sleep(0.7)
+                    try:
+                        st = drv.execute_script(
+                            "const b=document.getElementById('method_free');"
+                            "return b ? (!b.disabled && b.offsetParent !== null) : false;")
+                    except Exception:
+                        continue
+                    if st:
+                        ok = True
+                        break
+                if not ok:
+                    raise RuntimeError(tr("dl_err_continue"))
+                self._set(jid, state="checking")
+                drv.execute_script("document.getElementById('method_free').click();")
+                clicked = False
+                deadline = time.time() + self.check_timeout
+                while time.time() < deadline:
+                    time.sleep(1.0)
+                    self._close_extra_tabs(drv)
+                    try:
+                        r = drv.execute_script("""
+                          for (const l of document.querySelectorAll('.dl-lane')) {
+                            if (l.classList.contains('dl-lane-prem')) continue;
+                            const b = l.querySelector('.dl-lane-act .btn');
+                            if (b && !b.classList.contains('dl-lane-locked') && !/unlock/i.test(b.textContent)) return 'ok';
+                          }
+                          return '';""")
+                    except Exception:
+                        continue
+                    if r == "ok":
+                        clicked = True
+                        break
+                if not clicked:
+                    raise RuntimeError(tr("dl_err_check"))
+                self._set(jid, state="starting")
+                drv.execute_script("""
+                  for (const l of document.querySelectorAll('.dl-lane')) {
+                    if (l.classList.contains('dl-lane-prem')) continue;
+                    const b = l.querySelector('.dl-lane-act .btn');
+                    if (b && !b.classList.contains('dl-lane-locked') && !/unlock/i.test(b.textContent)) { b.click(); break; }
+                  }""")
+                deadline = time.time() + 1200
+                last_size, last_change, final = -1, time.time(), None
+                while time.time() < deadline:
+                    time.sleep(1.5)
+                    try:
+                        names = [n for n in os.listdir(self.dir) if n not in before and not n.lower().startswith("downloads.htm")]
+                    except OSError:
+                        continue
+                    real = [n for n in names if not n.lower().endswith((".htm", ".html", ".crdownload"))]
+                    part = [n for n in names if n.lower().endswith(".crdownload")]
+                    if part:
+                        try:
+                            self._set(jid, state="downloading", got=sum(os.path.getsize(os.path.join(self.dir, n)) for n in part),
+                                      file=part[0][:-len(".crdownload")])
+                        except OSError:
+                            pass
+                        last_change = time.time()
+                    elif real:
+                        try:
+                            sz = sum(os.path.getsize(os.path.join(self.dir, n)) for n in real)
+                        except OSError:
+                            sz = 0
+                        if sz != last_size:
+                            last_size, last_change = sz, time.time()
+                            self._set(jid, state="downloading", got=sz, file=real[0])
+                        elif time.time() - last_change > 3:
+                            final = real[0]
+                            break
+                if not final:
+                    raise RuntimeError(tr("dl_err_file"))
+                self._set(jid, state="done", file=final, got=os.path.getsize(os.path.join(self.dir, final)))
+                self.log(tr("dl_done", name=final))
+                self.notify(APP_NAME, tr("dl_done", name=final))
+            except Exception as e:
+                self._set(jid, state="error", error=str(e))
+                self.log(tr("dl_fail", e=e))
+            finally:
+                try:
+                    if drv:
+                        drv.quit()
+                except Exception:
+                    pass
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
+                time.sleep(0.5)
+                try:
+                    if proc.poll() is None:
+                        proc.kill()
+                except Exception:
+                    pass
+                try:  # καθάρισμα διαφημιστικών λήψεων (.htm) που άνοιξαν popup tabs
+                    for n in os.listdir(self.dir):
+                        if n.lower().startswith("downloads.htm"):
+                            os.remove(os.path.join(self.dir, n))
+                except Exception:
+                    pass
+
+
+class BridgeServer(threading.Thread):
+    """Μικρός τοπικός διακομιστής (127.0.0.1) που επιτρέπει στον HTML κατάλογο να ζητά λήψεις από την εφαρμογή."""
+
+    def __init__(self, manager):
+        super().__init__(daemon=True)
+        self.manager = manager
+        self.port = None
+        self.httpd = None
+
+    def run(self):
+        for port in BRIDGE_PORTS:
+            try:
+                httpd = ThreadingHTTPServer(("127.0.0.1", port), self._handler())
+            except OSError:
+                continue
+            httpd.daemon_threads = True
+            self.httpd, self.port = httpd, port
+            try:
+                httpd.serve_forever()
+            except Exception:
+                pass
+            return
+
+    def stop(self):
+        try:
+            if self.httpd:
+                self.httpd.shutdown()
+                self.httpd.server_close()
+        except Exception:
+            pass
+
+    def _handler(self):
+        mgr = self.manager
+
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def _cors(self):
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+                # επιτρέπει σε https σελίδα (GitHub Pages) να μιλάει με το τοπικό bridge
+                self.send_header("Access-Control-Allow-Private-Network", "true")
+
+            def _json(self, obj, code=200):
+                body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+                self.send_response(code)
+                self._cors()
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_OPTIONS(self):
+                self.send_response(204)
+                self._cors()
+                self.end_headers()
+
+            def do_GET(self):
+                u = urllib.parse.urlparse(self.path)
+                qs = urllib.parse.parse_qs(u.query)
+                if u.path == "/ping":
+                    return self._json({"ok": True, "app": APP_NAME, "version": APP_VERSION})
+                if u.path == "/jobs":
+                    return self._json({"jobs": mgr.snapshot()})
+                if u.path == "/links":
+                    page = (qs.get("url") or [""])[0]
+                    if not page.startswith(ROMSLAB + "/"):
+                        return self._json({"error": "bad url", "links": []}, 400)
+                    try:
+                        return self._json({"links": mgr.rl.links(page)})
+                    except Exception as e:
+                        return self._json({"error": str(e), "links": []}, 502)
+                return self._json({"error": "not found"}, 404)
+
+            def do_POST(self):
+                u = urllib.parse.urlparse(self.path)
+                if u.path != "/download":
+                    return self._json({"error": "not found"}, 404)
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                    data = json.loads(self.rfile.read(n) or b"{}")
+                except Exception:
+                    return self._json({"error": "bad json"}, 400)
+                url = str(data.get("url") or "")
+                pu = urllib.parse.urlparse(url)
+                if pu.scheme not in ("http", "https") or not pu.netloc or pu.hostname in ("localhost", "127.0.0.1"):
+                    return self._json({"error": "bad url"}, 400)
+                jid = mgr.start(url, str(data.get("label") or ""), str(data.get("game") or ""))
+                return self._json({"id": jid})
+
+        return H
 
 
 HTML_TEMPLATE = r"""@@HTML@@"""
+
+
+ROMSLAB_TEMPLATE = r"""@@ROMSLAB_HTML@@"""
 
 
 # --------------------------------------------------------------------------------------
@@ -858,6 +1698,8 @@ def run_gui(start_in_tray=False):
 
     class Main(QtWidgets.QWidget):
         sig_ready = QtCore.pyqtSignal(object)
+        sig_log = QtCore.pyqtSignal(str)
+        sig_note = QtCore.pyqtSignal(str)
 
         def __init__(self):
             super().__init__()
@@ -877,6 +1719,11 @@ def run_gui(start_in_tray=False):
             self.tray.setToolTip(APP_NAME)
             self.tray.activated.connect(lambda r: self.show_normal() if r == QtWidgets.QSystemTrayIcon.ActivationReason.Trigger else None)
             self.tray.show()
+            self.dl = DownloadManager(log=self.sig_log.emit, notify=lambda t, m: self.sig_note.emit(m))
+            self.sig_log.connect(self.log)
+            self.sig_note.connect(self._notify)
+            self.bridge = BridgeServer(self.dl)
+            self.bridge.start()
             self.timer = QtCore.QTimer(self)
             self.timer.timeout.connect(self.watch_tick)
             self.apply_watch()
@@ -888,6 +1735,7 @@ def run_gui(start_in_tray=False):
             m.addAction(tr("t_open"), self.show_normal)
             m.addAction(tr("scan_now").replace("  ", " "), self.scan)
             m.addAction(tr("open_cat").replace("  ", " "), self.open_site)
+            m.addAction(tr("open_rl").replace("  ", " "), self.open_romslab)
             m.addSeparator()
             m.addAction(tr("t_exit"), self.quit_app)
             self.tray.setContextMenu(m)
@@ -981,6 +1829,9 @@ def run_gui(start_in_tray=False):
             ob.setObjectName("blue")
             ob.clicked.connect(self.open_site)
             bl.addWidget(ob)
+            rlb = QtWidgets.QPushButton(tr("open_rl"))
+            rlb.clicked.connect(self.open_romslab)
+            bl.addWidget(rlb)
             db = QtWidgets.QPushButton(tr("upd_db"))
             db.clicked.connect(self.update_db)
             bl.addWidget(db)
@@ -1163,6 +2014,7 @@ def run_gui(start_in_tray=False):
 
         def update_db(self):
             settings = dict(self.s)
+            settings["_refresh_roms"] = True
 
             def job(log, prog):
                 TitleDB(log, prog).ensure(force=True)
@@ -1199,6 +2051,13 @@ def run_gui(start_in_tray=False):
             else:
                 self.log(tr("no_cat"))
 
+        def open_romslab(self):
+            p = os.path.join(out_dir_for(self.s), "romslab.html")
+            if os.path.exists(p):
+                QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(p))
+            else:
+                self.log(tr("rl_no_cat"))
+
         def open_pdf(self):
             p = os.path.join(out_dir_for(self.s), "index.html")
             if not os.path.exists(p):
@@ -1215,7 +2074,17 @@ def run_gui(start_in_tray=False):
             self.raise_()
             self.activateWindow()
 
+        def _notify(self, msg):
+            try:
+                self.tray.showMessage(APP_NAME, msg, QtWidgets.QSystemTrayIcon.MessageIcon.Information, 6000)
+            except Exception:
+                pass
+
         def quit_app(self):
+            try:
+                self.bridge.stop()
+            except Exception:
+                pass
             self.tray.hide()
             QtWidgets.QApplication.quit()
 
@@ -1266,16 +2135,37 @@ def set_autostart(enable):
 #    python SwitchShelf.pyw --scan Z:\  -> σάρωση χωρίς παράθυρο (π.χ. Task Scheduler / NAS)
 # --------------------------------------------------------------------------------------
 if __name__ == "__main__":
+    def _arg(name):
+        if name in sys.argv:
+            k = sys.argv.index(name)
+            if k + 1 < len(sys.argv) and not sys.argv[k + 1].startswith("--"):
+                return sys.argv[k + 1]
+        return None
+    s = load_settings()
+    if _arg("--out"):
+        s["out_dir"] = _arg("--out")
+    if _arg("--sync-dir"):
+        s["sync_dir"] = _arg("--sync-dir")
+    if _arg("--sync-key"):
+        s["sync_key"] = _arg("--sync-key")
+    if "--no-push" in sys.argv:
+        s["sync_push"] = False
+    if "--sync-only" in sys.argv:
+        set_lang(_arg("--lang") or s.get("lang") or "")
+        p = os.path.join(out_dir_for(s), "data.json")
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                res = json.load(f)
+        except Exception:
+            print(tr("sync_nodata"))
+            sys.exit(1)
+        ok = sync_library(s, res, lambda m: print(m, flush=True))
+        sys.exit(0 if ok else 1)
     if "--scan" in sys.argv:
         i = sys.argv.index("--scan")
-        s = load_settings()
-        set_lang(s.get("lang") or "")
-        if "--lang" in sys.argv:
-            set_lang(sys.argv[sys.argv.index("--lang") + 1])
+        set_lang(_arg("--lang") or s.get("lang") or "")
         if len(sys.argv) > i + 1 and not sys.argv[i + 1].startswith("--"):
             s["root"] = sys.argv[i + 1]
-        if "--out" in sys.argv:
-            s["out_dir"] = sys.argv[sys.argv.index("--out") + 1]
         Scanner(s).run()
     else:
         run_gui(start_in_tray="--tray" in sys.argv)

@@ -31,6 +31,8 @@
 | 🌗 **Θέματα** | Αυτόματο / Φωτεινό / Σκοτεινό. Ο browser θυμάται την επιλογή. |
 | 🌍 **Γλώσσες** | Ελληνικά και English, και στην εφαρμογή και στο site. |
 | 📄 **Εξαγωγή PDF** | Όλος ο κατάλογος ή μόνο όσα φαίνονται με τα φίλτρα, με λίστες DLC και σελίδα προβλημάτων. |
+| ⭐ **Κατάλογος RomSlab** | Ξεχωριστή σελίδα με όλο τον κατάλογο της RomSlab (10k+ παιχνίδια), εξώφυλλα/στοιχεία από titledb, φίλτρα κονσόλας (NSP, XCI, NSZ, Switch 2, PS5, PC, Xbox…), λίστα επιθυμιών ⭐ και καθολική αναζήτηση. |
+| ☁️ **Live στο GitHub Pages** | Κάθε scan μπορεί να δημοσιεύει το site στο GitHub Pages με τη βιβλιοθήκη κρυπτογραφημένη στο `library.enc.json` (PBKDF2-SHA256 + AES-256-GCM). Η live σελίδα το ξεκλειδώνει στον browser με τον κωδικό sync. |
 | 📱 **Responsive** | Υπολογιστής, tablet, κινητό. Βάλ' το στο NAS και δες το από τον καναπέ. |
 | 🚀 **Χωρίς ρυθμίσεις** | Εγκαθιστά μόνο του ό,τι χρειάζεται. Μπορεί να ξεκινά με τα Windows και να μένει στο tray. |
 
@@ -72,7 +74,13 @@
 
 > Η πρώτη σάρωση κατεβάζει τη βάση τίτλων (~180 MB) και τα covers, οπότε παίρνει λίγα λεπτά. Οι επόμενες σαρώσεις κρατάνε δευτερόλεπτα.
 
-Ο κατάλογος γράφεται στο `<φάκελος παιχνιδιών>\_SwitchShelf\` (`index.html`, `data.js`, `img\`). Ανοίγει σε οποιονδήποτε browser, ή μπορείς να τον σερβίρεις από το NAS (π.χ. Synology Web Station).
+Ο κατάλογος γράφεται στο `<φάκελος παιχνιδιών>\_SwitchShelf\` (`index.html`, `romslab.html`, `data.js`, `romslab-data.js`, `img\`). Ανοίγει σε οποιονδήποτε browser, ή μπορείς να τον σερβίρεις από το NAS (π.χ. Synology Web Station).
+
+### 🌐 Live (GitHub Pages)
+
+**Live:** https://nikkpap.github.io/SwitchShelf/ · Σελίδα RomSlab: https://nikkpap.github.io/SwitchShelf/romslab.html
+
+Η τοπική εφαρμογή και ο τοπικός server (`out_dir`, bridge στο `127.0.0.1`) μένουν ίδιοι. Αν το `sync_dir` δείχνει στο `site/` ενός clone του repo και έχει οριστεί `sync_key` στο `%LOCALAPPDATA%\SwitchShelf\settings.json`, κάθε scan γράφει το `site/library.enc.json` (κρυπτογραφημένο με τον κωδικό sync) μαζί με τις δημόσιες σελίδες και κάνει commit/push στο GitHub. Στο GitHub Pages το `data.js` είναι μόνο stub, οπότε οι σελίδες κατεβάζουν και ξεκλειδώνουν το `library.enc.json` στον browser (WebCrypto). Ο κωδικός sync δεν μπαίνει ποτέ στο repo.
 
 ## 📁 Δομή φακέλου (προτεινόμενη, όχι υποχρεωτική)
 
@@ -88,20 +96,25 @@ Z:\
 ## ⌨️ Γραμμή εντολών
 
 ```bat
-python  SwitchShelf_v1.2.0.pyw --scan Z:\                 :: σάρωση χωρίς παράθυρο (π.χ. Task Scheduler)
-python  SwitchShelf_v1.2.0.pyw --scan Z:\ --out D:\site   :: άλλος φάκελος εξόδου
-python  SwitchShelf_v1.2.0.pyw --scan Z:\ --lang el       :: επιλογή γλώσσας (el / en)
-pythonw SwitchShelf_v1.2.0.pyw --tray                     :: εκκίνηση κρυφά στο tray
+python  SwitchShelf_v1.3.9.pyw --scan Z:\                 :: σάρωση χωρίς παράθυρο (π.χ. Task Scheduler)
+python  SwitchShelf_v1.3.9.pyw --scan Z:\ --out D:\site   :: άλλος φάκελος εξόδου
+python  SwitchShelf_v1.3.9.pyw --scan Z:\ --lang el       :: επιλογή γλώσσας (el / en)
+python  SwitchShelf_v1.3.9.pyw --scan Z:\ --sync-dir DIR --sync-key KEY   :: σάρωση + sync στο GitHub
+python  SwitchShelf_v1.3.9.pyw --sync-only               :: νέο sync χωρίς σάρωση
+pythonw SwitchShelf_v1.3.9.pyw --tray                     :: εκκίνηση κρυφά στο tray
 ```
 
 ## 🛠 Ανάπτυξη
 
 - `src/app.py`: σάρωση, βάση τίτλων, εφαρμογή PyQt6
-- `src/template.html`: το site του καταλόγου (ένα αρχείο, χωρίς build)
+- `src/template.html`: το τοπικό site του καταλόγου
+- `src/romslab_template.html`: το site του καταλόγου RomSlab
+- `.github/workflows/pages.yml` + `site/`: δημοσίευση στο GitHub Pages
 - `python build.py`: χτίζει το `SwitchShelf_v<έκδοση>.pyw` (η έκδοση διαβάζεται από το `APP_VERSION`)
 
 ## 📝 Αλλαγές
 
+- **1.3.9**: Ξεχωριστή σελίδα **RomSlab** (sync, φίλτρα κονσόλας NSP/XCI/NSZ/Switch 2/PS5/PC/Xbox, λίστα επιθυμιών ⭐, καθολική αναζήτηση), κρυπτογραφημένο sync στο GitHub Pages (`library.enc.json`, PBKDF2-SHA256 + AES-256-GCM, ξεκλείδωμα στον browser), CORS στο τοπικό bridge για `https://*.github.io`.
 - **1.2.0**: Νέα καρτέλα ⬆️ **Updates** με όλα τα παιχνίδια που έχουν νεότερο update, κανένα update ή DLC που λείπουν. Η λίστα updates ανανεώνεται **κάθε μέρα**.
 - **1.1.0**: Ελληνικά / Αγγλικά σε εφαρμογή και site. Η σελίδα παιχνιδιού προσαρμόζεται πλήρως (δεν κόβεται πια). Νέα κεφαλίδα για κινητό.
 - **1.0.2**: Θέμα Αυτόματο / Φωτεινό / Σκοτεινό, νέα παλέτα, γραμματοσειρές Inter + JetBrains Mono.

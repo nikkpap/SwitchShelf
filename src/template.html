@@ -59,7 +59,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--txt);bord
 .stat b{display:block;font-size:28px;font-weight:800;letter-spacing:-.02em}
 .stat span{color:var(--mut);font-size:13px}
 .stat.g b{color:var(--green)}.stat.a b{color:var(--amber)}.stat.v b{color:var(--violet)}.stat.r b{color:var(--pink)}.stat.bl b{color:var(--blue)}
-.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{white-space:nowrap;flex:none}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
 .tab{background:none;border:none;color:var(--mut);padding:10px 14px;font-size:15px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab.on{color:var(--txt);border-color:var(--red);font-weight:600}
 .tab .n{background:var(--card2);border-radius:20px;padding:1px 8px;font-size:12px;margin-left:6px;color:var(--mut)}
@@ -164,21 +164,20 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
 .pdfm button:hover{background:var(--card)}
 .pdfm label{display:flex;gap:8px;align-items:center;padding:7px 12px;font-size:13px;color:var(--mut);cursor:pointer}
 .pdfh{border-top:1px solid var(--line);margin-top:6px;padding:9px 12px 4px;font-size:12px;color:var(--mut)}
-.usum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:16px 0 4px;font-weight:600}
-.usum .s,.urow .s{color:var(--mut);font-size:12.5px;font-weight:400}
-.uh{margin:24px 0 10px;font-size:17px}.uh span{color:var(--mut);font-weight:400}
-.urow{display:grid;grid-template-columns:52px minmax(0,1fr) 190px minmax(0,1.1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin-bottom:6px;cursor:pointer;transition:.12s}
-.urow:hover{border-color:var(--hov)}
-.urow img,.urow .ph{width:52px;height:52px;border-radius:9px;object-fit:cover;font-size:18px}
-.urow .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.urow .un .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.um{display:flex;align-items:center;gap:8px}
-.uv{font-weight:800;font-size:15px;padding:3px 10px;border-radius:8px;background:var(--card2);font-variant-numeric:tabular-nums}
-.uv.old{color:var(--amber)}.uv.new{color:var(--green)}.uv.no{color:var(--mut)}
-.ua{color:var(--mut)}
-.uw{font-weight:600;color:var(--amber);font-size:13.5px}
-.ul{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-@media (max-width:820px){.urow{grid-template-columns:44px minmax(0,1fr) auto;padding:8px 10px}.urow .ur{grid-column:2 / -1}.urow img,.urow .ph{width:44px;height:44px}}
+.lockov{position:fixed;inset:0;z-index:80;background:var(--ov);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+.lockov.on{display:flex}
+.lockcard{width:min(440px,100%);background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:28px 26px;box-shadow:0 30px 80px var(--shadow);text-align:center}
+.lockcard .jc{display:flex;gap:4px;justify-content:center;margin-bottom:12px}
+.lockcard .jc i{width:13px;height:28px;border-radius:7px;display:block}
+.lockcard .jc i:first-child{background:var(--blue)}.lockcard .jc i:last-child{background:var(--red)}
+.lockcard h2{margin:0 0 8px;font-size:21px}
+.lockcard p{color:var(--mut);font-size:14px;line-height:1.5;margin:0 0 18px}
+.lockcard input{width:100%;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:12px 14px;font-size:15px;outline:none;margin-bottom:10px}
+.lockcard input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,195,227,.15)}
+.lockcard button{width:100%;background:var(--red);border:none;color:#fff;font-weight:700;border-radius:11px;padding:12px;font-size:15px;cursor:pointer}
+.lockcard button:hover{background:var(--red2)}
+.lockcard button:disabled{opacity:.6;cursor:default}
+.le{color:var(--pink);font-size:13px;min-height:18px;margin-top:10px}
 #printArea{display:none}
 @media print{
   @page{size:A4;margin:11mm 10mm}
@@ -211,6 +210,19 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
 .pa-pr{border-left:3px solid #c4184f;padding:4px 8px;margin:4px 0;break-inside:avoid}
 .pa-pr .p{font-family:var(--mono);font-size:7.5pt;color:#666;word-break:break-all}
 .pa-f{margin-top:10px;color:#888;font-size:7.5pt;text-align:center}
+/* RomSlab λήψη */
+.dlbody{display:flex;flex-direction:column;gap:8px}
+.dl-note{color:var(--mut);font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.dl-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px;min-width:0}
+.dl-row:last-child{border-bottom:none}
+.dl-row .k{font-weight:700;min-width:58px}
+.dl-row .h{color:var(--mut);font-size:12px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlgo{background:var(--red);border:none;color:#fff;font-weight:700;border-radius:9px;padding:6px 12px;font-size:12.5px;cursor:pointer;flex:none}
+.dlgo:hover{background:var(--red2)}
+.dlgo:disabled{opacity:.55;cursor:default}
+.dl-job{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;padding:5px 0}
+.dl-job .ok{color:var(--green);font-weight:700}.dl-job .er{color:var(--pink);font-weight:700}.dl-job .wa{color:var(--amber);font-weight:700}
+.dl-job .s{color:var(--mut);font-size:12px}
 @media (max-width:1100px){.mb{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:820px){header{position:relative}
  .top{flex-wrap:wrap;gap:10px;padding:12px 0}.logo{flex:1 1 auto;font-size:19px}
@@ -232,6 +244,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
   <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
     <input id="q" data-ph="search" autocomplete="off"><kbd>/</kbd></div>
   <div class="ctrls">
+  <a class="viewbtn" href="romslab.html" data-ti="rl_page" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px">⭐ RomSlab</a>
   <select id="sort">
     <option value="name" data-i="s_name"></option>
     <option value="added" data-i="s_added"></option>
@@ -265,14 +278,12 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
   <div class="stats" id="stats"></div>
   <div class="tabs">
     <button class="tab on" data-tab="games">🎮 <span data-i="tab_games"></span><span class="n" id="nG"></span></button>
-    <button class="tab" data-tab="updates">⬆️ <span data-i="tab_upd"></span><span class="n" id="nU"></span></button>
     <button class="tab" data-tab="problems">⚠️ <span data-i="tab_prob"></span><span class="n" id="nP"></span></button>
   </div>
   <div id="pGames">
     <div class="chips" id="chips"></div>
     <div id="out"></div>
   </div>
-  <div id="pUpdates" style="display:none"></div>
   <div id="pProblems" style="display:none"></div>
 </main>
 <footer id="foot"></footer>
@@ -280,6 +291,14 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 <div class="lb" id="lb"><img id="lbi" alt=""></div>
 <div class="toast" id="toast"></div>
+<div class="lockov" id="lockOv"><div class="lockcard">
+  <div class="jc"><i></i><i></i></div>
+  <h2 data-i="lock_title"></h2>
+  <p data-i="lock_sub"></p>
+  <input id="lockPass" type="password" data-ph="lock_pass" autocomplete="current-password">
+  <button id="lockBtn" data-i="lock_btn"></button>
+  <div class="le" id="lockErr"></div>
+</div></div>
 <div id="printArea"></div>
 
 <script src="data.js"></script>
@@ -290,6 +309,7 @@ const I18N = {
   sub:"Κατάλογος Nintendo Switch", search:"Αναζήτηση τίτλου, εκδότη, Title ID…",
   s_name:"Όνομα (Α→Ω)", s_added:"Πρόσφατα προστέθηκαν", s_release:"Ημ. κυκλοφορίας", s_size:"Μέγεθος", s_dlc:"Περισσότερα DLC",
   grid:"Πλέγμα", list:"Λίστα", th_auto:"Θέμα: Αυτόματο (όπως το σύστημα)", th_light:"Θέμα: Φωτεινό", th_dark:"Θέμα: Σκοτεινό",
+  rl_page:"Άνοιγμα του καταλόγου RomSlab (ξεχωριστή σελίδα)",
   pdf_t:"Αποθήκευση ως PDF", pdf_all:"Όλα τα παιχνίδια", pdf_view:"Μόνο όσα φαίνονται τώρα", pdf_dlc:"Με λίστα DLC", pdf_prob:"Με σελίδα προβλημάτων",
   pdf_hint:"Στο παράθυρο εκτύπωσης διάλεξε<br><b>«Αποθήκευση ως PDF»</b>", pdf_wait:"Ετοιμάζω το PDF…",
   tab_games:"Παιχνίδια", tab_prob:"Προβλήματα",
@@ -304,21 +324,30 @@ const I18N = {
   problems:"Προβλήματα", desc:"Περιγραφή", files:"Αρχεία", info:"Στοιχεία", publisher:"Εκδότης", release:"Κυκλοφορία", players:"Παίκτες",
   size_local:"Μέγεθος (τοπικά)", added:"Προστέθηκε", langs:"Γλώσσες", upd_hist:"Ιστορικό update", local:"Τοπικά", latest:"Τελευταίο",
   no_prob:"Κανένα πρόβλημα 🎉 Όλα είναι στη θέση τους.",
-  tab_upd:"Updates", u_check:"Τελευταίος έλεγχος για updates", u_sum:"{a} παιχνίδια έχουν νεότερο update · {b} δεν έχουν κανένα update · {c} με DLC που λείπουν",
-  u_out:"⚠️ Υπάρχει νεότερο update", u_none:"✗ Δεν έχεις κανένα update", u_dlc:"🧩 Λείπουν DLC", u_behind:"{n} εκδόσεις πίσω", u_behind1:"1 έκδοση πίσω",
-  u_have:"Έχεις", u_new:"Νεότερο", u_avail:"Διαθέσιμο", u_ok:"Όλα ενημερωμένα 🎉 Έχεις το τελευταίο update σε όλα τα παιχνίδια.", u_missing:"λείπουν",
   g_misplaced:"📁 Σε λάθος φάκελο", g_duplicate:"♊ Διπλά αρχεία", g_oldupd:"🕰 Παλιά updates (περιττά)", g_nobase:"❓ Update/DLC χωρίς Base", g_unknown:"🔍 Δεν αναγνωρίστηκαν",
   k_misplaced:"Σε λάθος φάκελο", k_duplicate:"Διπλό", k_oldupd:"Παλιό update", k_nobase:"Χωρίς Base", k_unknown:"Άγνωστο",
   m_misplaced:"Είναι {a} αλλά βρίσκεται σε φάκελο {b}", m_dup_same:"Διπλό αρχείο – ίδιο με: {a}", m_dup_diff:"Ίδιο παιχνίδι/έκδοση δύο φορές (διαφορετικό μέγεθος, έλεγξε) – και: {a}",
   m_oldupd:"Παλιό update #{a} (έχεις και το #{b}) – μπορεί να σβηστεί", m_nobase:"Υπάρχει Update/DLC αλλά λείπει το Base παιχνίδι", m_unknown:"Δεν αναγνωρίστηκε (δεν βρέθηκε Title ID ούτε όνομα στη βάση)",
   p_title:"Κατάλογος Nintendo Switch", p_upd:"Ενημέρωση καταλόγου", p_print:"Εκτύπωση", p_games:"Παιχνίδια", p_from:"από", p_withupd:"Με update",
   p_newer:"Νεότερο update διαθέσιμο", p_withdlc:"Με DLC", p_size:"Μέγεθος", p_game:"Παιχνίδι", p_latest:"Τελευταίο", p_no:"✗ Όχι", p_notown:"που δεν έχεις",
-  nodata:"Δεν βρέθηκε το data.js – τρέξε πρώτα «Scan» από την εφαρμογή.", locale:"el-GR"
+  nodata:"Δεν βρέθηκε το data.js – τρέξε πρώτα «Scan» από την εφαρμογή.", locale:"el-GR",
+  lock_title:"🔒 Κλειδωμένος κατάλογος", lock_sub:"Ο κατάλογος είναι κρυπτογραφημένος (AES-256-GCM). Βάλε τον κωδικό sync για να φορτώσουν τα παιχνίδια σου.",
+  lock_pass:"Κωδικός sync", lock_btn:"Ξεκλείδωμα", lock_wait:"Ξεκλείδωμα…", lock_err:"Λάθος κωδικός – δοκίμασε ξάνα.",
+  lock_net:"Δεν βρέθηκε το library.enc.json – τρέξε sync από την εφαρμογή.", lock_ok:"✓ Συγχρονίστηκε",
+  dl_title:"Λήψη", dl_via:"Πηγή:", dl_search:"Αναζήτηση συνδέσμων λήψης στη RomSlab…",
+  dl_get:"Λήψη", dl_noapp:"Άνοιξε την εφαρμογή SwitchShelf για αυτόματη λήψη (χωρίς αυτήν μπορείς να ανοίξεις τη σελίδα RomSlab).",
+  dl_nogame:"Δεν βρέθηκε σελίδα στη RomSlab για αυτό το παιχνίδι.", dl_nolinks:"Δεν βρέθηκαν σύνδεσμοι λήψης στη σελίδα.",
+  dl_base:"Base", dl_upd:"Update", dl_dlc:"DLC", dl_mirror:"Mirror", dl_other:"Άλλο",
+  dl_queued:"Σε αναμονή…", dl_opening:"Άνοιγμα σελίδας…", dl_checking:"Έλεγχος Cloudflare…", dl_starting:"Ξεκινά η λήψη…",
+  dl_downloading:"Λήψη…", dl_done:"Ολοκληρώθηκε", dl_error:"Αποτυχία",
+  dl_manual:"Άνοιξε στον browser – συνεχίζεται εκεί χειροκίνητα",
+  dl_hint:"Αν εμφανιστεί «Verify you are human» στο παράθυρο του browser, πάτα το πλαίσιο για να συνεχιστεί αυτόματα η λήψη.",
  },
  en: {
   sub:"Nintendo Switch catalog", search:"Search title, publisher, Title ID…",
   s_name:"Name (A→Z)", s_added:"Recently added", s_release:"Release date", s_size:"Size", s_dlc:"Most DLC",
   grid:"Grid", list:"List", th_auto:"Theme: Auto (follow system)", th_light:"Theme: Light", th_dark:"Theme: Dark",
+  rl_page:"Open the RomSlab catalog (separate page)",
   pdf_t:"Save as PDF", pdf_all:"All games", pdf_view:"Only what is shown now", pdf_dlc:"Include DLC list", pdf_prob:"Include problems page",
   pdf_hint:"In the print window choose<br><b>“Save as PDF”</b>", pdf_wait:"Preparing PDF…",
   tab_games:"Games", tab_prob:"Problems",
@@ -333,16 +362,24 @@ const I18N = {
   problems:"Problems", desc:"Description", files:"Files", info:"Details", publisher:"Publisher", release:"Release", players:"Players",
   size_local:"Size (local)", added:"Added", langs:"Languages", upd_hist:"Update history", local:"Local", latest:"Latest",
   no_prob:"No problems 🎉 Everything is in its place.",
-  tab_upd:"Updates", u_check:"Last update check", u_sum:"{a} games have a newer update · {b} have no update at all · {c} with missing DLC",
-  u_out:"⚠️ Newer update available", u_none:"✗ No update on disk", u_dlc:"🧩 Missing DLC", u_behind:"{n} versions behind", u_behind1:"1 version behind",
-  u_have:"You have", u_new:"Newest", u_avail:"Available", u_ok:"All up to date 🎉 You have the latest update for every game.", u_missing:"missing",
   g_misplaced:"📁 In the wrong folder", g_duplicate:"♊ Duplicate files", g_oldupd:"🕰 Old updates (redundant)", g_nobase:"❓ Update/DLC without Base", g_unknown:"🔍 Not recognised",
   k_misplaced:"Wrong folder", k_duplicate:"Duplicate", k_oldupd:"Old update", k_nobase:"No Base", k_unknown:"Unknown",
   m_misplaced:"It is {a} but sits in a {b} folder", m_dup_same:"Duplicate file – same as: {a}", m_dup_diff:"Same game/version twice (different size, please check) – also: {a}",
   m_oldupd:"Old update #{a} (you also have #{b}) – can be deleted", m_nobase:"Update/DLC present but the Base game is missing", m_unknown:"Not recognised (no Title ID and no name match in the database)",
   p_title:"Nintendo Switch catalog", p_upd:"Catalog updated", p_print:"Printed", p_games:"Games", p_from:"of", p_withupd:"With update",
   p_newer:"Newer update available", p_withdlc:"With DLC", p_size:"Size", p_game:"Game", p_latest:"Latest", p_no:"✗ No", p_notown:"you don't have",
-  nodata:"data.js not found – run “Scan” from the app first.", locale:"en-GB"
+  nodata:"data.js not found – run “Scan” from the app first.", locale:"en-GB",
+  lock_title:"🔒 Locked catalog", lock_sub:"This catalog is encrypted (AES-256-GCM). Enter the sync password to load your games.",
+  lock_pass:"Sync password", lock_btn:"Unlock", lock_wait:"Unlocking…", lock_err:"Wrong password – try again.",
+  lock_net:"library.enc.json was not found – run sync from the app.", lock_ok:"✓ Synced",
+  dl_title:"Download", dl_via:"Source:", dl_search:"Looking up download links on RomSlab…",
+  dl_get:"Download", dl_noapp:"Open the SwitchShelf app for automatic download (without it you can open the RomSlab page).",
+  dl_nogame:"No RomSlab page was found for this game.", dl_nolinks:"No download links were found on the page.",
+  dl_base:"Base", dl_upd:"Update", dl_dlc:"DLC", dl_mirror:"Mirror", dl_other:"Other",
+  dl_queued:"Queued…", dl_opening:"Opening page…", dl_checking:"Cloudflare check…", dl_starting:"Starting download…",
+  dl_downloading:"Downloading…", dl_done:"Finished", dl_error:"Failed",
+  dl_manual:"Opened in your browser – continue there manually",
+  dl_hint:"If “Verify you are human” appears in the browser window, click its checkbox and the download continues automatically.",
  }
 };
 function localStorageGet(k){ try{return localStorage.getItem(k)}catch(e){return null} }
@@ -358,7 +395,7 @@ function pmsg(p){
   const m = map[p.code]; return m ? T(m[0], m[1]) : p.msg;
 }
 
-const D = window.SWITCH_DATA;
+let D = window.SWITCH_DATA || null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const gb = n => n >= 1e9 ? (n/1e9).toFixed(2)+" GB" : (n/1e6).toFixed(0)+" MB";
@@ -368,10 +405,12 @@ const dTS = t => { const d=new Date(t*1000), L=T("locale"); return d.toLocaleDat
 const initials = n => n.replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
 const NEWDAYS = 14, now = Date.now()/1000;
 
-if (!D) { document.body.innerHTML = '<div class="empty">'+T("nodata")+'</div>'; }
-
-const G = D.games;
-G.forEach(g => { g.recent = g.isNew || (now - g.added) < NEWDAYS*86400; g._s = (g.name+" "+(g.publisher||"")+" "+g.id+" "+(g.cats||[]).join(" ")).toLowerCase(); });
+const G = [];
+function loadData(data){
+  D = data; window.SWITCH_DATA = data;
+  G.length = 0;
+  (D.games || []).forEach(g => { g.recent = g.isNew || (now - g.added) < NEWDAYS*86400; g._s = (g.name+" "+(g.publisher||"")+" "+g.id+" "+(g.cats||[]).join(" ")).toLowerCase(); G.push(g); });
+}
 
 const FILTERS = [
   ["all", g=>true], ["upd", g=>g.upd.have], ["noupd", g=>!g.upd.have], ["old", g=>g.upd.outdated],
@@ -379,6 +418,15 @@ const FILTERS = [
   ["nobase", g=>!g.base.have], ["prob", g=>g.problems>0],
 ];
 let st = {f:"all", q:"", sort:"name", view: localStorageGet("ss_view") || "grid", cat:null};
+
+/* ---------------- κρυπτογραφημένο feed (GitHub Pages) ---------------- */
+function b64u8(s){ const bin = atob(s); const u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i] = bin.charCodeAt(i); return u; }
+async function decryptFeed(env, pass){
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt: b64u8(env.salt), iterations: env.iter || 200000, hash:"SHA-256"}, km, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv: b64u8(env.nonce), additionalData: new TextEncoder().encode(env.aad || "SwitchShelfLibrary")}, key, b64u8(env.data));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
 
 function applyStatic(){
   document.documentElement.lang = LANG;
@@ -395,7 +443,7 @@ function renderStats(){
   const items = [["bl",s.games,T("st_games"),"all"],["g",s.withUpd,T("st_upd"),"upd"],["a",s.outdated,T("st_old"),"old"],
     ["v",s.withDlc,T("st_dlc",{n:s.dlcFiles}),"dlc"],["r",s.problems,T("st_prob"),"__p"],["",gb(s.size),T("st_files",{n:s.files}),"all"]];
   $("#stats").innerHTML = items.map(([c,v,l,f])=>`<div class="stat ${c}" data-f="${f}"><b>${v}</b><span>${l}</span></div>`).join("");
-  $("#stats").querySelectorAll(".stat").forEach(e=>e.onclick=()=>{ const f=e.dataset.f; if(f==="__p") return tab("problems"); if(f==="old") return tab("updates"); tab("games"); st.f=f; draw(); });
+  $("#stats").querySelectorAll(".stat").forEach(e=>e.onclick=()=>{ const f=e.dataset.f; if(f==="__p") return tab("problems"); tab("games"); st.f=f; draw(); });
   $("#nG").textContent = s.games; $("#nP").textContent = s.problems;
   $("#gen").textContent = T("updated") + ": " + dTS(D.generated) + " · " + D.root;
   $("#foot").innerHTML = `${esc(D.app)} v${esc(D.version)} · Developer: <b>${esc(D.credit)}</b> · ${esc(D.team)} · ${T("data_src")}: <a href="https://github.com/blawar/titledb" target="_blank">titledb</a> / Nintendo eShop`;
@@ -497,6 +545,7 @@ function openGame(id){
        <div style="margin:12px 0 6px;color:var(--mut);font-size:13px">DLC</div>${fileRows(g.dlc.items.flatMap(d=>d.files))}
      </div>
    </div><div>
+     <div class="sec" id="dlSec"><h4>⬇ ${T("dl_title")}</h4><div class="dlbody"><div class="dl-note" id="dlVia"></div><div id="dlLinks"></div><div id="dlJobs"></div></div></div>
      <div class="sec"><h4>${T("info")}</h4><div class="kv">
        <div>Title ID</div><div style="font-family:var(--mono)">${g.id}</div>
        <div>${T("publisher")}</div><div>${esc(g.publisher||"–")}</div>
@@ -513,12 +562,84 @@ function openGame(id){
   $("#ov").classList.add("on"); document.body.style.overflow="hidden";
   $("#modal").querySelectorAll("[data-lb]").forEach(i=>i.onclick=()=>{ $("#lbi").src=i.dataset.lb; $("#lb").classList.add("on"); });
   bindCopy($("#modal"));
+  dlRender(g);
   history.replaceState(null,"","#"+g.id);
 }
 function closeM(){ openId = null; $("#ov").classList.remove("on"); document.body.style.overflow=""; history.replaceState(null,"",location.pathname); }
 function toast(t){ const e=$("#toast"); e.textContent=t; e.classList.add("on"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("on"),1600); }
 function bindCopy(root){ root.querySelectorAll("[data-cp]").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); const t=b.dataset.cp;
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(T("copied"))).catch(()=>{ prompt(T("path"), t); }); }); }
+
+/* ---------------- RomSlab λήψη (μέσω της εφαρμογής) ---------------- */
+const BRIDGE_PORTS = [48765,48766,48767,48768,48769,48770,48771,48772,48773,48774,48775];
+let BRIDGE = null, dlJobsCache = [], dlTimer = null;
+function dlBridgeFind(){
+  if (BRIDGE) return Promise.resolve(BRIDGE);
+  return Promise.any(BRIDGE_PORTS.map(p => {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 1500);
+    return fetch(`http://127.0.0.1:${p}/ping`, {signal: ctl.signal, cache:"no-store"})
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(j => { clearTimeout(to); if (!j || !j.ok) throw 0; return p; }, e => { clearTimeout(to); throw e; });
+  })).then(p => { BRIDGE = p; return p; });
+}
+const DL_STATE = {queued:"dl_queued", opening:"dl_opening", checking:"dl_checking", starting:"dl_starting", downloading:"dl_downloading"};
+const DL_KIND = {base:"dl_base", upd:"dl_upd", dlc:"dl_dlc", mirror:"dl_mirror", other:"dl_other"};
+function dlFmtJob(j){
+  const st = j.state;
+  if (st === "done") return `<span class="ok">✓ ${T("dl_done")}${j.file ? " · "+esc(j.file) : ""}</span>`;
+  if (st === "error") return `<span class="er">✗ ${T("dl_error")}${j.error ? ": "+esc(j.error) : ""}</span>`;
+  if (st === "manual") return `<span class="wa">${T("dl_manual")}</span>`;
+  let s = T(DL_STATE[st] || "dl_queued");
+  if (st === "downloading" && j.got) s += " " + gb(j.got) + (j.total ? ` / ${gb(j.total)} (${Math.round(j.got*100/j.total)}%)` : "");
+  return `<span class="${st === "downloading" ? "" : "wa"}">${s}</span>`;
+}
+function dlDrawJobs(g){
+  const box = $("#dlJobs"); if (!box) return;
+  const own = dlJobsCache.filter(j => j.game === g.id);
+  if (!own.length) { box.innerHTML = ""; return; }
+  const hint = own.some(j => j.state === "checking")
+     ? `<div class="dl-note" style="margin-top:4px">${T("dl_hint")}</div>` : "";
+  box.innerHTML = own.map(j => `<div class="dl-job">${j.label ? `<span class="s">${esc(j.label)}</span>` : ""}${dlFmtJob(j)}</div>`).join("") + hint;
+}
+function dlPoll(){
+  if (!BRIDGE) return;
+  clearTimeout(dlTimer);
+  fetch(`http://127.0.0.1:${BRIDGE}/jobs`, {cache:"no-store"}).then(r => r.json()).then(d => {
+    dlJobsCache = d.jobs || [];
+    const g = G.find(x => x.id === openId);
+    if (g) dlDrawJobs(g);
+    if (dlJobsCache.some(j => !["done","error","manual"].includes(j.state))) dlTimer = setTimeout(dlPoll, 1200);
+  }).catch(() => { dlTimer = setTimeout(dlPoll, 2500); });
+}
+function dlStart(btn, g, url, label){
+  if (!BRIDGE) return;
+  btn.disabled = true;
+  fetch(`http://127.0.0.1:${BRIDGE}/download`, {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({url, label, game: g.id})})
+    .then(r => r.json()).then(() => { clearTimeout(dlTimer); dlTimer = setTimeout(dlPoll, 400); })
+    .catch(() => { btn.disabled = false; });
+}
+function dlRender(g){
+  const via = $("#dlVia"), links = $("#dlLinks"), jobs = $("#dlJobs");
+  if (!via || !links || !jobs) return;
+  via.innerHTML = g.roms ? `${T("dl_via")} <a href="${esc(g.roms)}" target="_blank" rel="noopener">${esc(g.roms.replace(/^https?:\/\//,""))} ↗</a>` : "";
+  if (!g.roms) { links.innerHTML = `<div class="dl-note">${T("dl_nogame")}</div>`; jobs.innerHTML = ""; return; }
+  dlDrawJobs(g);
+  links.innerHTML = `<div class="dl-note">${T("dl_search")}</div>`;
+  dlBridgeFind().then(port => fetch(`http://127.0.0.1:${port}/links?url=${encodeURIComponent(g.roms)}`, {cache:"no-store"}))
+    .then(r => r.json()).then(d => {
+      if (openId !== g.id || !$("#dlLinks")) return;
+      const L = d.links || [];
+      if (!L.length) { $("#dlLinks").innerHTML = `<div class="dl-note">${T("dl_nolinks")}</div>`; return; }
+      $("#dlLinks").innerHTML = L.map((l, i) => `<div class="dl-row"><span class="k">${esc(T(DL_KIND[l.kind] || "dl_other"))}</span><span class="h" title="${esc(l.url)}">${esc(l.host)}${l.label && l.label.toLowerCase() !== l.kind ? " · "+esc(l.label) : ""}</span><button class="dlgo" data-i="${i}">⬇ ${T("dl_get")}</button></div>`).join("");
+      $("#dlLinks").querySelectorAll(".dlgo").forEach(b => b.onclick = () => dlStart(b, g, L[+b.dataset.i].url, L[+b.dataset.i].label));
+      dlPoll();
+    }).catch(e => {
+      if (openId !== g.id || !$("#dlLinks")) return;
+      if (e && e.name === "AggregateError") $("#dlLinks").innerHTML = `<div class="dl-note">${T("dl_noapp")}</div>`;
+      else $("#dlLinks").innerHTML = `<div class="dl-note">✗ ${esc((e && (e.message || e.error)) || T("dl_error"))}</div>`;
+    });
+}
 
 function renderProblems(){
   const P = D.problems;
@@ -533,35 +654,9 @@ function renderProblems(){
   bindCopy($("#pProblems"));
 }
 
-function renderUpdates(){
-  const out = G.filter(g=>g.upd.outdated).sort((a,b)=>(b.upd.latestNum-(b.upd.num||0))-(a.upd.latestNum-(a.upd.num||0)) || a.name.localeCompare(b.name,LANG));
-  const none = G.filter(g=>!g.upd.have && g.upd.latest && g.base.have).sort((a,b)=>a.name.localeCompare(b.name,LANG));
-  const dlc = G.filter(g=>g.dlc.total>g.dlc.have).sort((a,b)=>(b.dlc.total-b.dlc.have)-(a.dlc.total-a.dlc.have) || a.name.localeCompare(b.name,LANG));
-  $("#nU").textContent = out.length + none.length;
-  const behind = g => { const n = g.upd.latestNum - (g.upd.num||0); return n===1 ? T("u_behind1") : T("u_behind",{n}); };
-  const row = (g, mid, right) => `<div class="urow" data-id="${g.id}">${cover(g)}
-      <div class="un"><div class="t">${esc(g.name)}</div><div class="s">${esc(g.publisher||"")} · ${g.id}</div></div>
-      <div class="um">${mid}</div><div class="ur">${right}</div></div>`;
-  let h = `<div class="usum"><div>${T("u_sum",{a:out.length,b:none.length,c:dlc.length})}</div>
-     <div class="s">${T("u_check")}: ${D.dbDate?dTS(D.dbDate):"–"}</div></div>`;
-  if (!out.length && !none.length) h += `<div class="empty">${T("u_ok")}</div>`;
-  if (out.length) h += `<h3 class="uh">${T("u_out")} <span>(${out.length})</span></h3>` + out.map(g=>row(g,
-      `<span class="uv old">#${g.upd.num ?? "?"}</span><span class="ua">→</span><span class="uv new">#${g.upd.latestNum}</span>`,
-      `<div class="uw">${behind(g)}</div><div class="s">${T("u_have")}: ${g.upd.date?dISO(g.upd.date):"–"} · ${T("u_new")}: ${dISO(g.upd.latestDate)}</div>`)).join("");
-  if (none.length) h += `<h3 class="uh">${T("u_none")} <span>(${none.length})</span></h3>` + none.map(g=>row(g,
-      `<span class="uv no">—</span><span class="ua">→</span><span class="uv new">#${g.upd.latestNum}</span>`,
-      `<div class="s">${T("u_avail")}: #${g.upd.latestNum} · ${dISO(g.upd.latestDate)}</div>`)).join("");
-  if (dlc.length) h += `<h3 class="uh">${T("u_dlc")} <span>(${dlc.length})</span></h3>` + dlc.map(g=>{ const miss=g.dlc.items.filter(d=>!d.have);
-      return row(g, `<span class="b dlc">DLC ${g.dlc.have}/${g.dlc.total}</span>`,
-      `<div class="s ul">${miss.slice(0,3).map(d=>esc(d.name)).join(" · ")}${miss.length>3?` · +${miss.length-3} ${T("u_missing")}`:""}</div>`); }).join("");
-  $("#pUpdates").innerHTML = h;
-  $("#pUpdates").querySelectorAll("[data-id]").forEach(e=>e.onclick=()=>openGame(e.dataset.id));
-}
-
 function tab(t){
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
   $("#pGames").style.display = t==="games"?"":"none"; $("#pProblems").style.display = t==="problems"?"":"none";
-  $("#pUpdates").style.display = t==="updates"?"":"none";
 }
 
 function setTheme(m){
@@ -571,7 +666,7 @@ function setTheme(m){
 function setLang(l){
   LANG = l; localStorageSet("ss_lang", l);
   applyStatic();
-  if (D) { renderStats(); renderProblems(); renderUpdates(); draw(); if (openId) openGame(openId); }
+  if (D) { renderStats(); renderProblems(); draw(); if (openId) openGame(openId); }
 }
 setTheme(localStorageGet("ss_theme") || "auto");
 document.querySelectorAll("#thm button").forEach(b=>b.onclick=()=>{ setTheme(b.dataset.t); toast(T("th_"+b.dataset.t)); });
@@ -620,9 +715,7 @@ function doPdf(mode){
     .then(()=>setTimeout(()=>window.print(),150));
 }
 
-applyStatic();
-if (D) {
-  renderStats(); renderProblems(); renderUpdates(); draw();
+function bindUI(){
   document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>tab(b.dataset.tab));
   let to; $("#q").oninput = e => { clearTimeout(to); to=setTimeout(()=>{ st.q=e.target.value; draw(); }, 120); };
   $("#sort").onchange = e => { st.sort=e.target.value; draw(); };
@@ -640,11 +733,50 @@ if (D) {
   $("#pdfMenu").querySelectorAll("[data-pdf]").forEach(b => b.onclick = () => doPdf(b.dataset.pdf));
   const prefs = localStorageGet("ss_pdf"); if (prefs) { const [a,b]=prefs.split(","); $("#pdfDlc").checked=a==="1"; $("#pdfProb").checked=b==="1"; }
   ["#pdfDlc","#pdfProb"].forEach(s=>$(s).onchange=()=>localStorageSet("ss_pdf",($("#pdfDlc").checked?1:0)+","+($("#pdfProb").checked?1:0)));
+}
+function boot(data){
+  loadData(data);
+  renderStats(); renderProblems(); draw();
+  dlBridgeFind().then(() => dlPoll()).catch(() => {});
   const qs = new URLSearchParams(location.search);
   if (qs.get("lang") && I18N[qs.get("lang")]) setLang(qs.get("lang"));
   if (qs.has("pdf")) setTimeout(()=>doPdf("all"), 400);
   else if (location.hash.length>1) openGame(location.hash.slice(1));
 }
+function showLock(msg){
+  const ov = $("#lockOv"); if (!ov) return;
+  ov.classList.add("on");
+  if (msg) $("#lockErr").textContent = msg;
+}
+async function initEncrypted(){
+  let env;
+  try {
+    const r = await fetch("library.enc.json", {cache:"no-store"});
+    if (!r.ok) throw new Error("http " + r.status);
+    env = await r.json();
+  } catch (e) { showLock(T("lock_net")); return; }
+  const finish = pass => { localStorageSet("ss_feed_key", pass); $("#lockOv").classList.remove("on"); };
+  const saved = localStorageGet("ss_feed_key");
+  if (saved) {
+    try { const data = await decryptFeed(env, saved); finish(saved); boot(data); return; } catch (e) {}
+  }
+  showLock("");
+  const doUnlock = async () => {
+    const pass = $("#lockPass").value;
+    if (!pass) return;
+    const b = $("#lockBtn"); b.disabled = true; const old = b.textContent; b.textContent = T("lock_wait");
+    try { const data = await decryptFeed(env, pass); finish(pass); b.disabled = false; b.textContent = old; boot(data); }
+    catch (e) { b.disabled = false; b.textContent = old; $("#lockErr").textContent = T("lock_err"); $("#lockPass").select(); }
+  };
+  $("#lockBtn").onclick = doUnlock;
+  $("#lockPass").onkeydown = e => { if (e.key === "Enter") doUnlock(); };
+  setTimeout(() => $("#lockPass").focus(), 80);
+}
+applyStatic();
+bindUI();
+if (D) boot(D);
+else if (location.protocol === "file:") document.body.innerHTML = '<div class="empty">'+T("nodata")+'</div>';
+else initEncrypted();
 </script>
 </body>
 </html>

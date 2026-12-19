@@ -72,7 +72,13 @@ Title data comes from the free, community-maintained [titledb](https://github.co
 
 > The first scan downloads the title database (~180 MB) and the covers, so it takes a few minutes. Later scans take seconds.
 
-The catalog is written to `<games folder>\_SwitchShelf\` (`index.html`, `data.js`, `img\`). Open it in any browser, or serve that folder from your NAS (e.g. Synology Web Station).
+The catalog is written to `<games folder>\_SwitchShelf\` (`index.html`, `romslab.html`, `data.js`, `romslab-data.js`, `img\`). Open it in any browser, or serve that folder from your NAS (e.g. Synology Web Station).
+
+### 🌐 Live catalog (GitHub Pages)
+
+**Live:** https://nikkpap.github.io/SwitchShelf/ · RomSlab page: https://nikkpap.github.io/SwitchShelf/romslab.html
+
+The local app and local server (`out_dir`, bridge on `127.0.0.1`) stay unchanged. If `sync_dir` points to the `site/` folder of a clone of this repo and `sync_key` is set in `%LOCALAPPDATA%\SwitchShelf\settings.json`, each scan writes `site/library.enc.json` (encrypted with your sync key) plus the public pages and commits/pushes to GitHub. On GitHub Pages the plain `data.js` is only a stub, so the pages fetch and decrypt `library.enc.json` in the browser (WebCrypto). The sync key never goes into the repository.
 
 ## 📁 Folder layout (recommended, not required)
 
@@ -88,20 +94,25 @@ If folder names contain `BASE` / `UPDATE` / `DLC`, SwitchShelf tells you when a 
 ## ⌨️ Command line
 
 ```bat
-python  SwitchShelf_v1.2.0.pyw --scan Z:\                 :: headless scan (e.g. Task Scheduler)
-python  SwitchShelf_v1.2.0.pyw --scan Z:\ --out D:\site   :: custom output folder
-python  SwitchShelf_v1.2.0.pyw --scan Z:\ --lang en       :: force language (el / en)
-pythonw SwitchShelf_v1.2.0.pyw --tray                     :: start hidden in the tray
+python  SwitchShelf_v1.3.9.pyw --scan Z:\                 :: headless scan (e.g. Task Scheduler)
+python  SwitchShelf_v1.3.9.pyw --scan Z:\ --out D:\site   :: custom output folder
+python  SwitchShelf_v1.3.9.pyw --scan Z:\ --lang en       :: force language (el / en)
+python  SwitchShelf_v1.3.9.pyw --scan Z:\ --sync-dir DIR --sync-key KEY   :: scan + sync to GitHub
+python  SwitchShelf_v1.3.9.pyw --sync-only               :: re-sync the existing catalog without scanning
+pythonw SwitchShelf_v1.3.9.pyw --tray                     :: start hidden in the tray
 ```
 
 ## 🛠 Development
 
 - `src/app.py`: scanner, title database and PyQt6 app
-- `src/template.html`: the catalog site (single file, no build step)
+- `src/template.html`: the local catalog site
+- `src/romslab_template.html`: the RomSlab catalog site
+- `.github/workflows/pages.yml` + `site/`: GitHub Pages deployment
 - `python build.py`: builds `SwitchShelf_v<version>.pyw` (the version comes from `APP_VERSION`)
 
 ## 📝 Changelog
 
+- **1.3.9**: Separate **RomSlab** catalog page (sync, platform filters NSP/XCI/NSZ/Switch 2/PS5/PC/Xbox, wishlist ⭐, universal search), encrypted GitHub Pages sync (`library.enc.json`, PBKDF2-SHA256 + AES-256-GCM, in-browser unlock), local bridge CORS for `https://*.github.io`.
 - **1.2.0**: New ⬆️ **Updates** tab listing every game with a newer update, no update or missing DLC; update list refreshed **daily**.
 - **1.1.0**: English / Greek in the app and the site; fully responsive game page (no more cut-off content); mobile header.
 - **1.0.2**: Auto / Light / Dark theme, new colour palette, Inter + JetBrains Mono fonts.
