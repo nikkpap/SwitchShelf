@@ -87,6 +87,15 @@ select{background:var(--card);border:1px solid var(--line);color:var(--txt);bord
 .lockbar button:hover{background:var(--red2)}
 .lockbar button:disabled{opacity:.6;cursor:default}
 .lockbar .le{margin-top:6px}
+.chip.grp.on{background:var(--blue);border-color:var(--blue);color:#00222a}
+.groupbar{display:none;margin:14px 0 0;background:linear-gradient(90deg,rgba(0,195,227,.13),rgba(0,195,227,.04));border:1px solid rgba(0,195,227,.42);border-radius:14px;padding:10px 12px;align-items:center;gap:10px;flex-wrap:wrap}
+.groupbar.on{display:flex}
+.groupbar .gt{font-weight:600;font-size:13.5px;flex:1;min-width:160px}
+.gbtn{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:8px 13px;font-weight:600;font-size:13px;cursor:pointer}
+.gbtn:hover{border-color:var(--blue);color:var(--blue)}
+.gbtn.go{background:var(--blue);border-color:var(--blue);color:#00222a}
+.gbtn.go:hover{filter:brightness(1.08);color:#00222a}
+.gbtn:disabled{opacity:.55;cursor:default}
 .countline{color:var(--mut);font-size:13px;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;padding-bottom:20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:transform .18s, box-shadow .18s, border-color .18s;position:relative;display:flex;flex-direction:column}
@@ -108,12 +117,19 @@ select{background:var(--card);border:1px solid var(--line);color:var(--txt);bord
 .star.on svg{fill:currentColor}
 @keyframes starpop{0%{transform:scale(.75)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
 .star.pop{animation:starpop .25s ease-out}
+.gsel{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(15,18,26,.62);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;backdrop-filter:blur(8px);transition:transform .12s,color .15s,background .15s,border-color .15s;flex:none}
+.gsel:hover{transform:scale(1.1);background:rgba(15,18,26,.85)}
+.gsel svg{display:block}
+.gsel.on{color:#00222a;border-color:var(--blue);background:var(--blue)}
+.gsel.pop{animation:starpop .25s ease-out}
+.gsel.wstar{width:42px;height:42px;background:rgba(15,18,26,.55);color:#fff}
+.gsel.wstar.on{background:var(--blue);color:#00222a}
 .meta{padding:11px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
 .meta h3{margin:0;font-size:14.5px;line-height:1.28;font-weight:650;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta .pub{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta .row{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;margin-top:auto;padding-top:6px}
 .list{display:flex;flex-direction:column;gap:6px;padding-bottom:20px}
-.lrow{display:grid;grid-template-columns:52px minmax(0,1fr) 140px 110px 90px 40px;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+.lrow{display:grid;grid-template-columns:52px minmax(0,1fr) 140px 110px 90px 82px;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
 .lrow:hover{border-color:var(--hov)}
 .lrow img,.lrow .ph{width:52px;height:52px;border-radius:9px;object-fit:cover;font-size:18px}
 .lrow .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrow .s{color:var(--mut);font-size:12.5px}
@@ -147,7 +163,7 @@ select{background:var(--card);border:1px solid var(--line);color:var(--txt);bord
 .shots{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory;max-width:100%;overscroll-behavior-x:contain}
 .shots img{flex:none;height:150px;max-width:85%;object-fit:cover;border-radius:10px;scroll-snap-align:start;cursor:zoom-in}
 .actrow{display:flex;flex-wrap:wrap;gap:10px}
-.act{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:700;border-radius:11px;padding:10px 14px;font-size:13.5px;border:1px solid var(--line);color:var(--txt);background:var(--card2);transition:.15s}
+.act{display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:700;border-radius:11px;padding:10px 14px;font-size:13.5px;border:1px solid var(--line);color:var(--txt);background:var(--card2);transition:.15s;cursor:pointer;font-family:inherit}
 .act:hover{border-color:var(--hov)}
 .act.red{background:var(--red);border-color:var(--red);color:#fff}.act.red:hover{background:var(--red2)}
 .act.blue{background:rgba(0,195,227,.14);border-color:rgba(0,195,227,.45);color:var(--blue)}
@@ -190,7 +206,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
  .shots img{height:120px}.kv{font-size:13.5px}
  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
  .stats{grid-template-columns:repeat(2,1fr)}.wrap{padding:0 12px}.thm button{width:30px}
- .lrow{grid-template-columns:52px minmax(0,1fr) 90px 40px}.lrow .hide{display:none}
+ .lrow{grid-template-columns:52px minmax(0,1fr) 90px 82px;gap:10px}.lrow .hide{display:none}
 }
 @media (max-width:480px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:22px}}
 </style>
@@ -234,6 +250,14 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:26px 0 34px;b
     <div class="li"><input id="lockPass" type="password" data-ph="lock_pass" autocomplete="current-password"><button id="lockBtn" data-i="lock_btn"></button></div>
     <div class="le" id="lockErr"></div>
   </div>
+  <div class="groupbar" id="groupbar">
+    <div class="gt" id="groupTitle"></div>
+    <div class="ga" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="gbtn go" id="grpExport"></button>
+      <button class="gbtn" id="grpView"></button>
+      <button class="gbtn" id="grpClear" data-i="grp_clear"></button>
+    </div>
+  </div>
   <div class="chips platbar" id="plats"></div>
   <div class="chips" id="chips"></div>
   <div id="out"></div>
@@ -274,6 +298,13 @@ const I18N = {
   lock_bar:"🔒 Τα παιχνίδια μου είναι κρυπτογραφημένα (AES-256-GCM) – βάλε τον κωδικό sync για να συνδεθούν.",
   lock_pass:"Κωδικός sync", lock_btn:"Σύνδεση", lock_wait:"Σύνδεση…", lock_err:"Λάθος κωδικός – δοκίμασε ξάνα.",
   lock_net:"Δεν βρέθηκε το library.enc.json – τρέξε sync από την εφαρμογή.", lock_ok:"✓ Συνδέθηκε με τα παιχνίδια μου",
+  f_grp:"Fav group", grp_add:"Προσθήκη στο Fav group", grp_rem:"Αφαίρεση από το Fav group", grp_in:"Στο Fav group",
+  grp_added:"📦 Προστέθηκε στο Fav group", grp_removed:"Αφαιρέθηκε από το Fav group", grp_cleared:"Καθαρίστηκε το Fav group",
+  grp_bar:"📦 Fav group: {n} παιχνίδια", grp_export:"Εξαγωγή .txt", grp_view:"Προβολή", grp_hide:"Απόκρυψη",
+  grp_clear:"Καθαρισμός", grp_empty:"Το Fav group είναι άδειο – πάτα το ＋ σε παιχνίδια για να τα προσθέσεις.",
+  grp_fetch:"Λήψη συνδέσμων {a}/{b}…", grp_done:"✓ Εξήχθησαν {n} παιχνίδια σε .txt",
+  grp_done_part:"✓ Εξήχθησαν {n} παιχνίδια ({f} χωρίς συνδέσμους – μπήκε η σελίδα RomSlab)",
+  grp_noapp:"Η εφαρμογή SwitchShelf δεν τρέχει – μπήκαν τα URLs των σελίδων RomSlab αντί για τους συνδέσμους λήψης",
   foot_src:"Πηγή καταλόγου", foot_meta:"Στοιχεία & εξώφυλλα",
   dl_title:"Λήψη", dl_via:"Πηγή:", dl_search:"Αναζήτηση συνδέσμων λήψης στη RomSlab…",
   dl_get:"Λήψη", dl_noapp:"Άνοιξε την εφαρμογή SwitchShelf για αυτόματη λήψη (χωρίς αυτήν μπορείς να ανοίξεις τη σελίδα RomSlab).",
@@ -309,6 +340,13 @@ const I18N = {
   lock_bar:"🔒 My games are encrypted (AES-256-GCM) – enter the sync password to connect them.",
   lock_pass:"Sync password", lock_btn:"Connect", lock_wait:"Connecting…", lock_err:"Wrong password – try again.",
   lock_net:"library.enc.json was not found – run sync from the app.", lock_ok:"✓ Connected to my games",
+  f_grp:"Fav group", grp_add:"Add to Fav group", grp_rem:"Remove from Fav group", grp_in:"In Fav group",
+  grp_added:"📦 Added to Fav group", grp_removed:"Removed from Fav group", grp_cleared:"Fav group cleared",
+  grp_bar:"📦 Fav group: {n} games", grp_export:"Export .txt", grp_view:"View", grp_hide:"Hide",
+  grp_clear:"Clear", grp_empty:"Fav group is empty – tap ＋ on games to add them.",
+  grp_fetch:"Fetching links {a}/{b}…", grp_done:"✓ Exported {n} games to .txt",
+  grp_done_part:"✓ Exported {n} games ({f} without links – RomSlab page URL used instead)",
+  grp_noapp:"The SwitchShelf app is not running – exported RomSlab page URLs instead of download links",
   foot_src:"Catalog source", foot_meta:"Details & covers",
   dl_title:"Download", dl_via:"Source:", dl_search:"Looking up download links on RomSlab…",
   dl_get:"Download", dl_noapp:"Open the SwitchShelf app for automatic download (without it you can open the RomSlab page).",
@@ -334,6 +372,8 @@ const dTS = t => { const d=new Date(t*1000), L=T("locale"); return d.toLocaleDat
 const initials = n => String(n||"").replace(/[^A-Za-z0-9 ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
 const NRM = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[’'`]/g,"").replace(/ς/g,"σ").replace(/[^a-z0-9\u0370-\u03ff]+/g," ").trim();
 const STAR = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.05 1.1-6.5-4.7-4.6 6.5-.95z"/></svg>';
+const PLUS = '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" width="17" height="17"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 const wkey = x => x.id || ("u:" + x.u);
 const PLATS = [["nsp","pf_nsp"],["xci","pf_xci"],["nsz","pf_nsz"],["switch2","pf_switch2"],["ps5","pf_ps5"],["ps4","pf_ps4"],["pc","pf_pc"],["xbox","pf_xbox"],["sw","pf_sw"],["other","pf_other"]];
@@ -344,6 +384,9 @@ function prep(x){ x.plat = x.plat || "other"; x._k = wkey(x); x._s = NRM([x.name
 let WL = new Set();
 try { const a = JSON.parse(localStorageGet("ss_wishlist") || "[]"); if (Array.isArray(a)) WL = new Set(a.filter(x => typeof x === "string")); } catch(e) {}
 function saveWL(){ localStorageSet("ss_wishlist", JSON.stringify([...WL])); }
+let GRP = [];
+try { const a = JSON.parse(localStorageGet("ss_group") || "[]"); if (Array.isArray(a)) GRP = [...new Set(a.filter(x => typeof x === "string"))]; } catch(e) {}
+function saveGRP(){ localStorageSet("ss_group", JSON.stringify(GRP)); }
 
 let RS = [], LG = [], OWN_ONLY = [], ALL = [], RL_IDS = new Set(), CUR = [], shown = 0, openKey = null;
 let st = {scope:"all", f:"all", plat:"all", cat:null, q:"", sort:"name", view: localStorageGet("ssr_view") || "grid"};
@@ -424,12 +467,13 @@ function scopedBase(){
 function platPass(x){ return st.plat === "all" || platKey(x) === st.plat; }
 function passFilter(x){
   if (st.f === "wl") return WL.has(x._k);
+  if (st.f === "grp") return GRP.includes(x._k);
   if (st.f === "own") return x.owned;
   if (st.f === "info") return !!x.id;
   return true;
 }
 function chipHTML(k, n, label){
-  return `<span class="chip ${k==="wl"?"wl ":""}${st.f===k?"on":""}" data-f="${k}">${k==="wl"?"⭐ ":""}${esc(label)}<span class="c">${n}</span></span>`;
+  return `<span class="chip ${k==="wl"?"wl ":k==="grp"?"grp ":""}${st.f===k?"on":""}" data-f="${k}">${k==="wl"?"⭐ ":k==="grp"?"📦 ":""}${esc(label)}<span class="c">${n}</span></span>`;
 }
 function chips(){
   const scoped = scopedBase();
@@ -446,11 +490,12 @@ function chips(){
   });
   // υπόλοιπα φίλτρα
   const base = scoped.filter(platPass);
-  const cAll = base.length, cWl = base.filter(x=>WL.has(x._k)).length, cOwn = base.filter(x=>x.owned).length, cInfo = base.filter(x=>!!x.id).length;
+  const cAll = base.length, cWl = base.filter(x=>WL.has(x._k)).length, cGrp = base.filter(x=>GRP.includes(x._k)).length,
+        cOwn = base.filter(x=>x.owned).length, cInfo = base.filter(x=>!!x.id).length;
   const cats = {};
   base.forEach(x => (x.cats||[]).forEach(c => cats[c]=(cats[c]||0)+1));
   const top = Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,12);
-  let h = chipHTML("all", cAll, T("f_all")) + chipHTML("wl", cWl, T("f_wl"));
+  let h = chipHTML("all", cAll, T("f_all")) + chipHTML("wl", cWl, T("f_wl")) + chipHTML("grp", cGrp, T("f_grp"));
   if (st.scope !== "own") h += chipHTML("own", cOwn, T("f_own")) + chipHTML("info", cInfo, T("f_info"));
   if (top.length) h += `<span class="sep"></span>` + top.map(([c,n])=>`<span class="chip ${st.cat===c?"on":""}" data-c="${esc(c)}">${esc(c)}<span class="c">${n}</span></span>`).join("");
   $("#chips").innerHTML = h;
@@ -479,6 +524,37 @@ function starBtn(x, extra=""){
   const on = WL.has(x._k);
   return `<button class="star ${extra}${on?" on":""}" data-wk="${esc(x._k)}" title="${esc(T(on?"star_on":"star_off"))}" aria-pressed="${on?"true":"false"}" aria-label="${esc(T(on?"star_on":"star_off"))}">${STAR}</button>`;
 }
+function gselBtn(x, extra=""){
+  const on = GRP.includes(x._k), t = T(on ? "grp_rem" : "grp_add");
+  return `<button class="gsel ${extra}${on?" on":""}" data-gk="${esc(x._k)}" title="${esc(t)}" aria-pressed="${on?"true":"false"}" aria-label="${esc(t)}">${on?CHECK:PLUS}</button>`;
+}
+function updateGroupbar(){
+  const bar = $("#groupbar"); if (!bar) return;
+  const n = GRP.length;
+  bar.classList.toggle("on", n > 0);
+  if (!n) return;
+  $("#groupTitle").textContent = T("grp_bar", {n});
+  $("#grpExport").textContent = "⬇ " + T("grp_export");
+  $("#grpView").textContent = st.f === "grp" ? T("grp_hide") : T("grp_view");
+  $("#grpView").onclick = () => { st.f = st.f === "grp" ? "all" : "grp"; st.cat = null; draw(); };
+  $("#grpClear").onclick = () => { GRP = []; saveGRP(); if (st.f === "grp") st.f = "all"; updateGroupbar(); draw(); toast(T("grp_cleared")); };
+  $("#grpExport").onclick = () => exportGroup();
+}
+function toggleGRP(wk, btn){
+  const i = GRP.indexOf(wk); let added;
+  if (i >= 0) { GRP.splice(i, 1); added = false; } else { GRP.push(wk); added = true; }
+  saveGRP();
+  if (btn) { btn.classList.add("pop"); setTimeout(() => btn.classList.remove("pop"), 280); }
+  toast(T(added ? "grp_added" : "grp_removed"));
+  const on = GRP.includes(wk), t = T(on ? "grp_rem" : "grp_add");
+  document.querySelectorAll(".gsel[data-gk]").forEach(b => {
+    if (b.dataset.gk !== wk) return;
+    b.classList.toggle("on", on); b.title = t; b.setAttribute("aria-pressed", on?"true":"false"); b.setAttribute("aria-label", t);
+    b.innerHTML = on ? CHECK : PLUS;
+  });
+  const mg = $("#mGroup"); if (mg && mg.dataset.gk === wk) { mg.textContent = (on ? "✓ " + T("grp_in") : "＋ " + T("grp_add")); }
+  if (st.f === "grp") draw(); else { chips(); updateGroupbar(); }
+}
 
 function filtered(){
   const base = scopedBase();
@@ -496,9 +572,9 @@ function filtered(){
 }
 
 function paint(){
-  syncUI();
+  syncUI(); updateGroupbar();
   if (!CUR.length) {
-    const msg = (st.f === "wl" && !st.q.trim()) ? T("wl_empty") : T("nothing");
+    const msg = (st.f === "wl" && !st.q.trim()) ? T("wl_empty") : (st.f === "grp" && !st.q.trim()) ? T("grp_empty") : T("nothing");
     $("#out").innerHTML = `<div class="empty">${esc(msg)}</div>`;
     return;
   }
@@ -508,7 +584,7 @@ function paint(){
   if (st.view === "grid") {
     body = `<div class="grid">` + L.map((x,i) => `
       <div class="card" data-i="${i}">
-        <div class="cover">${cover(x)}<div class="tl">${badges(x)}</div><div class="tr">${starBtn(x)}</div></div>
+        <div class="cover">${cover(x)}<div class="tl">${badges(x)}</div><div class="tr">${gselBtn(x)}${starBtn(x)}</div></div>
         <div class="meta"><h3>${esc(x.name)}</h3><div class="pub">${esc(x.publisher||"—")}</div>
           <div class="row"><span>${x.size?gb(x.size):"—"}</span><span>${x.release?String(x.release).slice(0,4):""}</span></div></div>
       </div>`).join("") + `</div>`;
@@ -518,13 +594,14 @@ function paint(){
         <div style="min-width:0"><div class="t">${esc(x.name)}</div><div class="s">${esc(x.publisher||"—")} · ${esc(T("pf_" + platKey(x)))}${x.id?" · "+esc(x.id):""}</div></div>
         <div class="hide">${x._t==="rl"&&x.owned?`<span class="b own">✓ ${T("b_own")}</span>`:(x._t==="own"?`<span class="b mine">${T("b_mine")}</span>`:`<span class="s">—</span>`)}</div>
         <div class="s hide">${dYMD(x.release)}</div><div class="s">${x.size?gb(x.size):"—"}</div>
-        <div>${starBtn(x)}</div>
+        <div style="display:flex;gap:6px;justify-content:flex-end">${gselBtn(x)}${starBtn(x)}</div>
       </div>`).join("") + `</div>`;
   }
   if (shown < CUR.length) body += `<button class="loadmore" id="more">${esc(T("more"))} (+${Math.min(CUR.length - shown, PAGE())}) · ${CUR.length - shown} ${esc(T("left"))}</button>`;
   $("#out").innerHTML = head + body;
   $("#out").querySelectorAll("[data-i]").forEach(e => e.onclick = () => { const x = CUR[+e.dataset.i]; if (x) openGame(x); });
   $("#out").querySelectorAll(".star[data-wk]").forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleWL(b.dataset.wk, b); });
+  $("#out").querySelectorAll(".gsel[data-gk]").forEach(b => b.onclick = ev => { ev.stopPropagation(); toggleGRP(b.dataset.gk, b); });
   const mb = $("#more"); if (mb) mb.onclick = () => { shown = Math.min(CUR.length, shown + PAGE()); paint(); };
 }
 
@@ -563,12 +640,14 @@ function openGame(x){
   if (x.langs && x.langs.length) rows.push([T("langs"), x.langs.map(esc).join(", ")]);
   const myLink = x.id ? `index.html#${encodeURIComponent(x.id)}` : "";
   const acts = [];
+  const inGrp = GRP.includes(openKey);
+  acts.push(`<button class="act blue" id="mGroup" data-gk="${esc(openKey)}">${inGrp ? "✓ "+esc(T("grp_in")) : "＋ "+esc(T("grp_add"))}</button>`);
   if (myLink) acts.push(`<a class="act blue" href="${myLink}">🎮 ${esc(T("open_mine"))}</a>`);
   if (x.u) acts.push(`<a class="act red" href="${esc(x.u)}" target="_blank" rel="noopener">🌐 ${esc(T("open_rs"))}</a>`);
   const heroBg = x.banner ? ` style="background-image:url('${esc(x.banner)}')"` : "";
   $("#modal").innerHTML = `
    <div class="hero"${heroBg}><button class="x" onclick="closeM()">×</button>
-     <div class="in">${cover(x, "ic")}<div><div class="titlebar"><h2>${esc(x.name)}</h2>${starBtn(x, "wstar")}</div>
+     <div class="in">${cover(x, "ic")}<div><div class="titlebar"><h2>${esc(x.name)}</h2>${gselBtn(x, "wstar")}${starBtn(x, "wstar")}</div>
        <div class="sub">${esc(x.publisher || "")}${x.release ? " · " + dYMD(x.release) : ""}</div>
        <div class="tl" style="position:static;flex-direction:row;flex-wrap:wrap;margin-top:10px">${badges(x)}</div>
      </div></div></div>
@@ -583,8 +662,12 @@ function openGame(x){
    </div></div>`;
   $("#ov").classList.add("on"); document.body.style.overflow = "hidden";
   $("#modal").querySelectorAll("[data-lb]").forEach(i => i.onclick = () => { $("#lbi").src = i.dataset.lb; $("#lb").classList.add("on"); });
-  const ms = $("#modal .wstar");
+  const ms = $("#modal .star[data-wk]");
   if (ms) ms.onclick = ev => { ev.stopPropagation(); toggleWL(openKey, ms); };
+  const mgs = $("#modal .gsel[data-gk]");
+  if (mgs) mgs.onclick = ev => { ev.stopPropagation(); toggleGRP(openKey, mgs); };
+  const mgb = $("#mGroup");
+  if (mgb) mgb.onclick = ev => { ev.stopPropagation(); toggleGRP(openKey, mgb); };
   dlRender(x);
   history.replaceState(null, "", "#g=" + encodeURIComponent(openKey));
 }
@@ -594,6 +677,16 @@ function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("on
 /* ---------------- RomSlab λήψη (μέσω της εφαρμογής) ---------------- */
 const BRIDGE_PORTS = [48765,48766,48767,48768,48769,48770,48771,48772,48773,48774,48775];
 let BRIDGE = null, dlJobsCache = [], dlTimer = null;
+const LINK_CACHE = new Map();
+let PUBLIC_LINKS = null;
+async function ensurePublicLinks(){
+  if (PUBLIC_LINKS) return PUBLIC_LINKS;
+  try {
+    const r = await fetch("romslab-links.json", {cache:"no-store"});
+    PUBLIC_LINKS = r.ok ? await r.json() : {};
+  } catch (e) { PUBLIC_LINKS = {}; }
+  return PUBLIC_LINKS;
+}
 function dlBridgeFind(){
   if (BRIDGE) return Promise.resolve(BRIDGE);
   return Promise.any(BRIDGE_PORTS.map(p => {
@@ -638,6 +731,13 @@ function dlStart(btn, key, url, label){
     .then(r => r.json()).then(() => { clearTimeout(dlTimer); dlTimer = setTimeout(dlPoll, 400); })
     .catch(() => { btn.disabled = false; });
 }
+function dlDrawLinks(x, key, L){
+  if (openKey !== key || !$("#dlLinks")) return;
+  if (!L || !L.length) { $("#dlLinks").innerHTML = `<div class="dl-note">${T("dl_nolinks")}</div>`; return; }
+  $("#dlLinks").innerHTML = L.map((l, i) => `<div class="dl-row"><span class="k">${esc(T(DL_KIND[l.kind] || "dl_other"))}</span><span class="h" title="${esc(l.url)}">${esc(l.host)}${l.label && l.label.toLowerCase() !== l.kind ? " · "+esc(l.label) : ""}</span><button class="dlgo" data-i="${i}">⬇ ${T("dl_get")}</button></div>`).join("");
+  $("#dlLinks").querySelectorAll(".dlgo").forEach(b => b.onclick = () => dlStart(b, key, L[+b.dataset.i].url, L[+b.dataset.i].label));
+  dlPoll();
+}
 function dlRender(x){
   const via = $("#dlVia"), links = $("#dlLinks"), jobs = $("#dlJobs");
   if (!via || !links || !jobs) return;
@@ -645,20 +745,70 @@ function dlRender(x){
   if (!x.u) { via.innerHTML = ""; links.innerHTML = `<div class="dl-note">${T("dl_nogame")}</div>`; jobs.innerHTML = ""; return; }
   via.innerHTML = `${T("dl_via")} <a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.u.replace(/^https?:\/\//,""))} ↗</a>`;
   dlDrawJobs();
+  const cached = LINK_CACHE.get(x.u);
+  if (cached && cached.length) { dlDrawLinks(x, key, cached); return; }
   links.innerHTML = `<div class="dl-note">${T("dl_search")}</div>`;
-  dlBridgeFind().then(port => fetch(`http://127.0.0.1:${port}/links?url=${encodeURIComponent(x.u)}`, {cache:"no-store"}))
-    .then(r => r.json()).then(d => {
-      if (openKey !== key || !$("#dlLinks")) return;
-      const L = d.links || [];
-      if (!L.length) { $("#dlLinks").innerHTML = `<div class="dl-note">${T("dl_nolinks")}</div>`; return; }
-      $("#dlLinks").innerHTML = L.map((l, i) => `<div class="dl-row"><span class="k">${esc(T(DL_KIND[l.kind] || "dl_other"))}</span><span class="h" title="${esc(l.url)}">${esc(l.host)}${l.label && l.label.toLowerCase() !== l.kind ? " · "+esc(l.label) : ""}</span><button class="dlgo" data-i="${i}">⬇ ${T("dl_get")}</button></div>`).join("");
-      $("#dlLinks").querySelectorAll(".dlgo").forEach(b => b.onclick = () => dlStart(b, key, L[+b.dataset.i].url, L[+b.dataset.i].label));
-      dlPoll();
-    }).catch(e => {
-      if (openKey !== key || !$("#dlLinks")) return;
-      if (e && e.name === "AggregateError") $("#dlLinks").innerHTML = `<div class="dl-note">${T("dl_noapp")}</div>`;
-      else $("#dlLinks").innerHTML = `<div class="dl-note">✗ ${esc((e && (e.message || e.error)) || T("dl_error"))}</div>`;
-    });
+  ensurePublicLinks().then(pub => {
+    const pl = x.u && pub && pub[x.u];
+    if (pl && pl.length) { LINK_CACHE.set(x.u, pl); if (openKey === key) dlDrawLinks(x, key, pl); return true; }
+    return false;
+  }).then(done => {
+    if (done || openKey !== key) return;
+    return dlBridgeFind().then(port => fetch(`http://127.0.0.1:${port}/links?url=${encodeURIComponent(x.u)}`, {cache:"no-store"}))
+      .then(r => r.json()).then(d => {
+        const L = d.links || [];
+        if (L.length) LINK_CACHE.set(x.u, L);
+        dlDrawLinks(x, key, L);
+      });
+  }).catch(e => {
+    if (openKey !== key || !$("#dlLinks")) return;
+    if (e && e.name === "AggregateError") $("#dlLinks").innerHTML = `<div class="dl-note">${T("dl_noapp")}</div>`;
+    else $("#dlLinks").innerHTML = `<div class="dl-note">✗ ${esc((e && (e.message || e.error)) || T("dl_error"))}</div>`;
+  });
+}
+const LINK_ORDER = {base:0, upd:1, dlc:2, mirror:3, other:4};
+function sortLinks(L){
+  return L.map((l, i) => [l, i]).sort((a, b) => ((LINK_ORDER[a[0].kind] ?? 9) - (LINK_ORDER[b[0].kind] ?? 9)) || (a[1] - b[1])).map(z => z[0]);
+}
+async function exportGroup(){
+  if (!GRP.length) return;
+  const btn = $("#grpExport"); if (btn && btn.disabled) return;
+  const old = btn ? btn.textContent : "";
+  if (btn) btn.disabled = true;
+  const byKey = new Map(ALL.map(x => [x._k, x]));
+  const items = GRP.map(k => byKey.get(k)).filter(Boolean);
+  const pub = await ensurePublicLinks();
+  let port = null;
+  try { port = await dlBridgeFind(); } catch (e) {}
+  const blocks = []; let failed = 0;
+  for (let i = 0; i < items.length; i++) {
+    const x = items[i];
+    if (btn) btn.textContent = T("grp_fetch", {a: i + 1, b: items.length});
+    let links = (x.u && LINK_CACHE.get(x.u)) || (x.u && pub && pub[x.u]) || null;
+    if ((!links || !links.length) && port && x.u) {
+      try {
+        const r = await fetch(`http://127.0.0.1:${port}/links?url=${encodeURIComponent(x.u)}`, {cache:"no-store"});
+        const j = await r.json();
+        if (r.ok && Array.isArray(j.links) && j.links.length) { links = j.links; LINK_CACHE.set(x.u, links); }
+      } catch (e) {}
+    }
+    const urls = [];
+    if (links && links.length) for (const l of sortLinks(links)) { if (l && l.url && !urls.includes(l.url)) urls.push(l.url); }
+    if (!urls.length) { failed++; if (x.u) urls.push(x.u); }
+    blocks.push(x.name + "\r\n" + urls.join("\r\n"));
+  }
+  const txt = "\uFEFF" + blocks.join("\r\n\r\n") + "\r\n";
+  const blob = new Blob([txt], {type: "text/plain;charset=utf-8"});
+  const d = new Date(), pad = n => String(n).padStart(2, "0");
+  const fn = `switchshelf-favgroup-links-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = fn;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  if (btn) { btn.disabled = false; btn.textContent = old || ("⬇ " + T("grp_export")); }
+  if (!port && failed === items.length) toast(T("grp_noapp"));
+  else if (failed) toast(T("grp_done_part", {n: items.length, f: failed}));
+  else toast(T("grp_done", {n: items.length}));
 }
 
 function setTheme(m){

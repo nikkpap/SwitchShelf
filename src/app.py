@@ -786,6 +786,21 @@ def sync_library(settings, result, log=print, out=None):
             shutil.copy2(src, os.path.join(sync_dir, name))
     with open(os.path.join(sync_dir, "data.js"), "w", encoding="utf-8") as f:
         f.write("window.SWITCH_DATA = null;\n")
+    # δημόσιο cache με όσους συνδέσμους λήψης έχουν ήδη βρεθεί από την εφαρμογή
+    try:
+        with open(os.path.join(data_dir(), "romslab_links.json"), "r", encoding="utf-8") as f:
+            lj = json.load(f)
+        pub = {u: (v.get("links") or []) for u, v in lj.items() if isinstance(v, dict)}
+    except Exception:
+        pub = None
+    lp = os.path.join(sync_dir, "romslab-links.json")
+    if pub is not None:
+        with open(lp + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(pub, f, ensure_ascii=False, separators=(",", ":"))
+        os.replace(lp + ".tmp", lp)
+    elif not os.path.exists(lp):
+        with open(lp, "w", encoding="utf-8") as f:
+            f.write("{}")
     stale = os.path.join(sync_dir, "data.json")
     if os.path.exists(stale):
         try:
